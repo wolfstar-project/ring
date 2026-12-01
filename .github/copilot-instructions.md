@@ -65,9 +65,9 @@
   filename suffix), but plugin-api takes the actual path and HTTP method from
   the `route` and `methods` options passed to `super()`, not from the file name
   — omitting them means the route matches nothing and 404s. Authentication is
-  enforced centrally by the `auth` `Middleware` piece (`src/middlewares/auth.ts`)
-  for any route class decorated with `@Authenticated()` (`#lib/api/decorators`)
-  — see "API Route Structure" below
+  enforced centrally by the `auth` `Middleware` piece
+  (`src/middlewares/auth.ts`) for any route class decorated with
+  `@Authenticated()` (`#lib/api/decorators`) — see "API Route Structure" below
 - **Guild limits**: Canonical defaults, ranges, and bot mappings live in
   `src/lib/common/limits.ts` (`LimitDefinitions`, `Mappings`, `getMappings`)
 - **Database**: PostgreSQL with Prisma ORM. Models use `@@map()` for snake_case
@@ -127,13 +127,13 @@ export class UserCommand extends Command {
 
 ### API Route Structure
 
-Routes are `Route` pieces loaded from `src/routes/`. File location should
-mirror the registered path by convention: folder segments become path
-segments, `[param]` folders become dynamic segments, `index` collapses into
-its parent, and a `.<method>` filename suffix should match the HTTP method
-(e.g. `src/routes/guilds/[id].get.ts` for `GET /guilds/[id]`) — but
-plugin-api does **not** infer the path or method from the file name. Pass
-them explicitly as `route` and `methods` in the options object:
+Routes are `Route` pieces loaded from `src/routes/`. File location should mirror
+the registered path by convention: folder segments become path segments,
+`[param]` folders become dynamic segments, `index` collapses into its parent,
+and a `.<method>` filename suffix should match the HTTP method (e.g.
+`src/routes/guilds/[id].get.ts` for `GET /guilds/[id]`) — but plugin-api does
+**not** infer the path or method from the file name. Pass them explicitly as
+`route` and `methods` in the options object:
 
 ```typescript
 import { Authenticated } from "#lib/api/decorators";
@@ -143,7 +143,11 @@ import { Route, type ApiRequest, type ApiResponse } from "@wolfstar/plugin-api";
 @Authenticated()
 export class ExampleRoute extends Route {
 	public constructor(context: Route.LoaderContext) {
-		super(context, { name: "example-get", route: "/example", methods: ["GET"] });
+		super(context, {
+			name: "example-get",
+			route: "/example",
+			methods: ["GET"],
+		});
 	}
 
 	public async run(request: ApiRequest, response: ApiResponse) {
@@ -210,8 +214,8 @@ Types: `feat`, `fix`, `refactor`, `test`, `chore`, `docs`, `style`, `perf`,
 
 PR titles follow the same format, with a lowercase subject. CI
 (`semantic-pull-requests.yml`) lints the title and posts a sticky comment
-explaining the fix when it doesn't match; the comment is removed once the
-title is valid.
+explaining the fix when it doesn't match; the comment is removed once the title
+is valid.
 
 ## Key Dependencies
 
@@ -240,8 +244,8 @@ title is valid.
   the Stars-generated `.stars/tsconfig.app.json`, which a normal `pnpm install`
   creates as a side effect but a `--ignore-scripts` install does not. Run
   `pnpm exec stars prepare` first (CI does this before `pnpm prisma:generate` in
-  `continuous-integration.yml`, and the Dockerfile's builder stage does the
-  same before its own `prisma:generate`/`build`)
+  `continuous-integration.yml`, and the Dockerfile's builder stage does the same
+  before its own `prisma:generate`/`build`)
 - **Prisma types stale:** Run `pnpm prisma:generate` after schema changes
 - **Command not appearing:** Commands auto-register on startup via
   `@wolfstar/shared-http-pieces`; check Discord developer portal

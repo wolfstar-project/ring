@@ -1,5 +1,6 @@
 import type { ApiRequest, ApiResponse } from "@wolfstar/plugin-api";
 import { Authenticated } from "#lib/api/decorators";
+import { readQuery } from "#lib/api/query";
 import { container } from "@sapphire/pieces";
 import { HttpCodes } from "@wolfstar/http-framework";
 import { Route } from "@wolfstar/plugin-api";
@@ -18,7 +19,7 @@ export class ExperimentDeleteRoute extends Route {
 	public async run(request: ApiRequest, response: ApiResponse) {
 		const key = request.params.key;
 
-		if (request.query.get("confirm") !== key) {
+		if (readQuery(request, "confirm") !== key) {
 			return response.status(HttpCodes.BadRequest).json({
 				success: false,
 				message:

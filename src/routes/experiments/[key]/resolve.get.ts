@@ -1,5 +1,6 @@
 import type { ApiRequest, ApiResponse } from "@wolfstar/plugin-api";
 import { Authenticated } from "#lib/api/decorators";
+import { readQuery } from "#lib/api/query";
 import { container } from "@sapphire/pieces";
 import { isNullishOrEmpty } from "@sapphire/utilities";
 import { HttpCodes } from "@wolfstar/http-framework";
@@ -19,21 +20,21 @@ export class ExperimentResolveRoute extends Route {
 	public async run(request: ApiRequest, response: ApiResponse) {
 		const key = request.params.key;
 
-		const entityType = request.query.get("entityType");
+		const entityType = readQuery(request, "entityType");
 		if (entityType !== "guild" && entityType !== "user") {
 			return response
 				.status(HttpCodes.BadRequest)
 				.json({ success: false, message: "Invalid entity type" });
 		}
 
-		const entityId = request.query.get("entityId");
+		const entityId = readQuery(request, "entityId");
 		if (isNullishOrEmpty(entityId)) {
 			return response
 				.status(HttpCodes.BadRequest)
 				.json({ success: false, message: "Missing entity ID" });
 		}
 
-		const botId = request.query.get("botId");
+		const botId = readQuery(request, "botId");
 
 		const result = await container.experiments.resolve(
 			key,

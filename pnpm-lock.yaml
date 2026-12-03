@@ -194,6 +194,9 @@ importers:
       '@wolfstar/env-utilities':
         specifier: ^2.3.1
         version: 2.3.1(dotenv-expand@13.0.0)
+      '@wolfstar/experiments':
+        specifier: ^0.1.1
+        version: 0.1.1
       '@wolfstar/http-framework':
         specifier: ^6.5.1
         version: 6.5.1(@types/react@19.2.14)(acorn@8.18.0)(magicast@0.5.5)(oxc-parser@0.152.0)(rolldown@1.2.14)(tsdown@0.23.1)(typescript@7.0.2)
@@ -1627,6 +1630,10 @@ packages:
         optional: true
       varlock:
         optional: true
+
+  '@wolfstar/experiments@0.1.1':
+    resolution: {integrity: sha512-duBYWpCag68KnYHJMHEfSpRf+J73xSZJMN+cPeWeT40696UHDLQ9Okuqe3SvNnKzrLkqG+jjgHOB2CSPnY8Nww==}
+    engines: {node: '>=20'}
 
   '@wolfstar/http-framework@6.5.1':
     resolution: {integrity: sha512-hv0WKvs5fe3svXwELfKIXVrYTkKLavLc6dCTWZ6Rn6nxGAT8es8pBjma/6UQp22kg8tAPIqYK8JWYf1XgIMywg==}
@@ -4659,6 +4666,8 @@ snapshots:
       '@sapphire/pieces': 4.4.1
     optionalDependencies:
       dotenv-expand: 13.0.0
+
+  '@wolfstar/experiments@0.1.1': {}
 
   '@wolfstar/http-framework@6.5.1(@types/react@19.2.14)(acorn@8.18.0)(magicast@0.5.5)(oxc-parser@0.152.0)(rolldown@1.2.14)(tsdown@0.23.1)(typescript@7.0.2)':
     dependencies:

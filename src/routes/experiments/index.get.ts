@@ -1,6 +1,7 @@
 import type { Prisma } from "#generated/prisma";
 import type { ApiRequest, ApiResponse } from "@wolfstar/plugin-api";
 import { Authenticated } from "#lib/api/decorators";
+import { readQuery } from "#lib/api/query";
 import { serializeExperiment } from "#lib/experiments";
 import { container } from "@sapphire/pieces";
 import { isNullishOrEmpty } from "@sapphire/utilities";
@@ -21,9 +22,9 @@ export class ExperimentsListRoute extends Route {
 	}
 
 	public async run(request: ApiRequest, response: ApiResponse) {
-		const category = request.query.get("category");
-		const botId = request.query.get("bot-id");
-		const status = request.query.get("status") ?? "all";
+		const category = readQuery(request, "category");
+		const botId = readQuery(request, "bot-id");
+		const status = readQuery(request, "status") ?? "all";
 
 		const now = new Date();
 		const where: Prisma.ExperimentWhereInput = {};
@@ -48,7 +49,7 @@ export class ExperimentsListRoute extends Route {
 				break;
 		}
 
-		const parsedPage = Number(request.query.get("page"));
+		const parsedPage = Number(readQuery(request, "page"));
 		const page = Number.isFinite(parsedPage)
 			? Math.max(1, Math.trunc(parsedPage))
 			: 1;

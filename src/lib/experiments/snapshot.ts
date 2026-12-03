@@ -5,6 +5,7 @@ import type {
 } from "@wolfstar/experiments";
 import { createHash } from "node:crypto";
 import { container } from "@sapphire/pieces";
+import { isNullishOrEmpty } from "@sapphire/utilities";
 import { ExperimentBucket } from "@wolfstar/experiments";
 
 type ExperimentWithOverrides = Experiment & {
@@ -68,7 +69,10 @@ export async function buildSnapshot(
 			],
 		},
 		include: {
-			overrides: { select: { entityId: true, entityType: true, bucket: true } },
+			overrides: {
+				select: { entityId: true, entityType: true, bucket: true },
+				orderBy: [{ entityType: "asc" }, { entityId: "asc" }],
+			},
 		},
 		orderBy: { id: "asc" },
 	});
@@ -78,6 +82,16 @@ export async function buildSnapshot(
 		generatedAt: now.toISOString(),
 		experiments: experiments.map(toDefinition),
 	};
+}
+
+/// Whether an `If-None-Match` header names `etag`: a list of tags, a weak
+/// (`W/`) tag, which a `304` may match, or `*`.
+export function matchesEtag(header: string | undefined, etag: string): boolean {
+	if (isNullishOrEmpty(header)) return false;
+	return header
+		.split(",")
+		.map((candidate) => candidate.trim().replace(/^W\//, ""))
+		.some((candidate) => candidate === "*" || candidate === etag);
 }
 
 /// A strong validator for a snapshot body. `generatedAt` is left out of it, so

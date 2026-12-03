@@ -1,7 +1,7 @@
 import type { ApiRequest, ApiResponse } from "@wolfstar/plugin-api";
 import { Authenticated } from "#lib/api/decorators";
 import { readQuery } from "#lib/api/query";
-import { buildSnapshot, snapshotEtag } from "#lib/experiments";
+import { buildSnapshot, matchesEtag, snapshotEtag } from "#lib/experiments";
 import { isNullishOrEmpty } from "@sapphire/utilities";
 import { HttpCodes } from "@wolfstar/http-framework";
 import { Route } from "@wolfstar/plugin-api";
@@ -30,7 +30,7 @@ export class ExperimentsSnapshotRoute extends Route {
 		response.setHeader("etag", etag);
 		response.setHeader("cache-control", "private, no-cache");
 
-		if (request.headers["if-none-match"] === etag) {
+		if (matchesEtag(request.headers["if-none-match"], etag)) {
 			return response.status(HttpCodes.NotModified).end();
 		}
 		return response.status(HttpCodes.OK).json(snapshot);

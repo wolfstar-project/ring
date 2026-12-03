@@ -1,12 +1,13 @@
 import type { Experiment, ExperimentOverride, Prisma } from "#generated/prisma";
 import type { ResolveEntityType, ResolveOptions, ResolveResult } from "./types";
 import { container } from "@sapphire/pieces";
+import { resolveDefinition } from "@wolfstar/experiments";
 import {
 	getCachedResolve,
 	invalidateExperimentCache,
 	setCachedResolve,
 } from "./cache";
-import { computePosition } from "./hash";
+import { toDefinition } from "./snapshot";
 import { ExperimentBucket } from "./types";
 
 /// Whether an override row targets a guild or a user, mirroring the Prisma enum.
@@ -206,77 +207,27 @@ export class ExperimentManager {
 		entityId: string,
 		botId: string | null,
 	): Promise<ResolveResult> {
-		// Step 1 — find the experiment matching the key within the bot scope. The
-		// key is the primary key, so at most one row matches; the `botId` guard
+		// The key is the primary key, so at most one row matches; the `botId` guard
 		// ensures a bot-scoped flag does not leak to other bots, while global
-		// flags (`botId: null`) apply everywhere.
+		// flags (`botId: null`) apply everywhere. Only the override of this entity
+		// is loaded.
+		const kind = entityType === "guild" ? "GUILD" : "USER";
 		const experiment = await container.prisma.experiment.findFirst({
 			where: { id: experimentKey, OR: [{ botId }, { botId: null }] },
-		});
-
-		if (!experiment?.enabled) {
-			return { bucket: ExperimentBucket.NotEligible, source: "disabled" };
-		}
-
-		// Step 1b — entity-type scope guard. A GUILD- or USER-scoped experiment
-		// must only resolve for the matching entity class (`BOTH` matches
-		// either). Without this, a scope mismatch would skip the override lookup
-		// below and fall through to a hash assignment for the wrong class of
-		// entity.
-		const entityTypeEnum = entityType === "guild" ? "GUILD" : "USER";
-		if (
-			experiment.entityType !== "BOTH" &&
-			experiment.entityType !== entityTypeEnum
-		) {
-			return { bucket: ExperimentBucket.NotEligible, source: "disabled" };
-		}
-
-		// Step 2 — scheduling window.
-		const now = new Date();
-		if (experiment.startDate && experiment.startDate > now) {
-			return { bucket: ExperimentBucket.NotEligible, source: "disabled" };
-		}
-		if (experiment.endDate && experiment.endDate < now) {
-			return { bucket: ExperimentBucket.NotEligible, source: "expired" };
-		}
-
-		// Step 3 — manual override (highest priority after active/expired).
-		const override = await container.prisma.experimentOverride.findUnique({
-			where: {
-				experimentId_entityType_entityId: {
-					experimentId: experimentKey,
-					entityType: entityTypeEnum,
-					entityId,
+			include: {
+				overrides: {
+					where: { entityType: kind, entityId },
+					select: { entityId: true, entityType: true, bucket: true },
 				},
 			},
 		});
 
-		if (override) {
-			return {
-				bucket: ExperimentManager.#toBucket(override.bucket),
-				source: "override",
-			};
+		if (!experiment) {
+			return { bucket: ExperimentBucket.NotEligible, source: "disabled" };
 		}
 
-		// Step 4 — hash-based rollout assignment.
-		const position = computePosition(experimentKey, entityId);
-		const bucket =
-			position < experiment.rollout
-				? ExperimentBucket.Eligible
-				: ExperimentBucket.NotEligible;
-		return { bucket, source: "hash" };
-	}
-
-	/// Narrows a stored integer to a known bucket, defaulting unknowns to
-	/// `NotEligible` so a corrupt row can never accidentally enable a feature.
-	static #toBucket(value: number): ExperimentBucket {
-		switch (value) {
-			case ExperimentBucket.Eligible:
-				return ExperimentBucket.Eligible;
-			case ExperimentBucket.Override:
-				return ExperimentBucket.Override;
-			default:
-				return ExperimentBucket.NotEligible;
-		}
+		// The order of the checks (disabled, kind of entity, window, override,
+		// hash) lives in `@wolfstar/experiments`, which the consumers share.
+		return resolveDefinition(toDefinition(experiment), entityType, entityId);
 	}
 }

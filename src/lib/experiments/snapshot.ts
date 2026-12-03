@@ -1,0 +1,92 @@
+import type { Experiment, ExperimentOverride } from "#generated/prisma";
+import type {
+	ExperimentDefinition,
+	ExperimentSnapshot,
+} from "@wolfstar/experiments";
+import { createHash } from "node:crypto";
+import { container } from "@sapphire/pieces";
+import { ExperimentBucket } from "@wolfstar/experiments";
+
+type ExperimentWithOverrides = Experiment & {
+	overrides: Pick<ExperimentOverride, "entityId" | "entityType" | "bucket">[];
+};
+
+/// Converts a stored experiment and its overrides into the shape the consumers
+/// resolve against. An override that targets both kinds of entity cannot exist
+/// (the column only holds `GUILD` or `USER`), so a row of any other value is
+/// dropped rather than guessed.
+export function toDefinition(
+	experiment: ExperimentWithOverrides,
+): ExperimentDefinition {
+	return {
+		id: experiment.id,
+		entityType: experiment.entityType,
+		enabled: experiment.enabled,
+		rollout: experiment.rollout,
+		startDate: experiment.startDate?.toISOString() ?? null,
+		endDate: experiment.endDate?.toISOString() ?? null,
+		botId: experiment.botId,
+		overrides: experiment.overrides.flatMap((override) =>
+			override.entityType === "BOTH"
+				? []
+				: [
+						{
+							entityType: override.entityType,
+							entityId: override.entityId,
+							bucket: toBucket(override.bucket),
+						},
+					],
+		),
+	};
+}
+
+/// A stored number that is no known bucket is not eligible, so a corrupt row
+/// can never turn a feature on.
+function toBucket(value: number): ExperimentBucket {
+	return value === ExperimentBucket.Eligible ||
+		value === ExperimentBucket.Override
+		? value
+		: ExperimentBucket.NotEligible;
+}
+
+/// Builds what `GET /experiments/snapshot` answers for a consumer: the
+/// experiments that are enabled and not past their end, with their overrides.
+///
+/// Experiments that have not started are included, since a consumer resolves
+/// the window itself and a clock that runs a little ahead must not hide a
+/// start. With a `botId` only global experiments and that bot's are sent.
+export async function buildSnapshot(
+	botId: string | null,
+): Promise<ExperimentSnapshot> {
+	const now = new Date();
+	const experiments = await container.prisma.experiment.findMany({
+		where: {
+			enabled: true,
+			OR: [{ endDate: null }, { endDate: { gte: now } }],
+			AND: [
+				botId === null ? { botId: null } : { OR: [{ botId }, { botId: null }] },
+			],
+		},
+		include: {
+			overrides: { select: { entityId: true, entityType: true, bucket: true } },
+		},
+		orderBy: { id: "asc" },
+	});
+
+	return {
+		version: 1,
+		generatedAt: now.toISOString(),
+		experiments: experiments.map(toDefinition),
+	};
+}
+
+/// A strong validator for a snapshot body. `generatedAt` is left out of it, so
+/// the tag only changes when an experiment or an override does, and a consumer
+/// that polls every minute gets a `304` in between.
+export function snapshotEtag(snapshot: ExperimentSnapshot): string {
+	const { experiments } = snapshot;
+	const hash = createHash("sha256")
+		.update(JSON.stringify(experiments))
+		.digest("base64url");
+	return `"${hash}"`;
+}

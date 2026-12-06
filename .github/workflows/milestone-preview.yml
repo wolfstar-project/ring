@@ -19,6 +19,6 @@ jobs:
     permissions:
       issues: read # Read milestones, labels, and opted-in issues and PRs.
       pull-requests: read # Required by the shared preview's release PR lookup.
-    uses: wolfstar-project/.github/.github/workflows/reusable-milestone-preview.yml@fa7a55cbda9cf68dc204182b2f2d1507fd4d6fa1
+    uses: wolfstar-project/.github/.github/workflows/reusable-milestone-preview.yml@e054abf12f49af0e04d57f26d9b4b4cfcd22a08d
     with:
       version: ${{ inputs.version }}

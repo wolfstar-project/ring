@@ -61,7 +61,7 @@
 		"@types/gradient-string": "^1.1.6",
 		"@types/node": "^26.6.11",
 		"@wolfstar/cli": "^2.11.0",
-		"cz-conventional-changelog": "^3.3.0",
+		"cz-conventional-changelog": "^4.0.0",
 		"eslint": "^10.13.0",
 		"eslint-plugin-regexp": "^3.3.1",
 		"oxfmt": "^0.74.0",

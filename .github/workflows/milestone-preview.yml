@@ -1,0 +1,24 @@
+name: Milestone preview
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Ring release version, with or without a leading v
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: milestone-preview-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    permissions:
+      issues: read # Read milestones, labels, and opted-in issues and PRs.
+      pull-requests: read # Required by the shared preview's release PR lookup.
+    uses: wolfstar-project/.github/.github/workflows/reusable-milestone-preview.yml@fa7a55cbda9cf68dc204182b2f2d1507fd4d6fa1
+    with:
+      version: ${{ inputs.version }}

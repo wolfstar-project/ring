@@ -83,7 +83,12 @@
   automatically by `@wolfstar/http-framework`'s `@wolfstar/plugin-*/register`
   side-effect injection — only `@wolfstar/shared-http-pieces/register` needs an
   explicit import (in `src/lib/setup/all.ts`); don't add manual setup files for
-  plugins like the logger
+  plugins like the logger. Domain managers follow the same attach-to-container
+  shape explicitly: `ExperimentManager` (`src/lib/experiments/manager.ts`) is
+  instantiated and assigned to `container.experiments` in
+  `src/lib/setup/experiments.ts`, and is the only path commands, routes, and the
+  resolver use to reach experiment data — don't call
+  `container.prisma.experiment.*` directly outside it
 
 ### Directory Structure
 
@@ -180,6 +185,12 @@ Two non-obvious gotchas:
   missing these and 404ed in production). Set `route` to the path the file's
   location implies and `methods` to the HTTP method(s) implied by its
   `.<method>` suffix.
+- **Read query parameters with `readQuery()`, not `request.query.get()`.**
+  `@wolfstar/plugin-api` hands `request.query` over as a plain object
+  (`Record<string, string | string[]>`), not a method-bearing object, so
+  `.get()` throws. Use `readQuery(request, name)` from `#lib/api/query`, which
+  returns the parameter's first value or `null` (see the
+  `src/routes/experiments/` routes for examples).
 
 ## Development Commands
 
@@ -233,6 +244,10 @@ is valid.
 - `@sapphire/result` - Rust-like Result type for error handling
 - `@sapphire/utilities` - General utilities (`cast`, `isNullish`,
   `isNullishOrEmpty`)
+- `@wolfstar/experiments` - Shared experiment hashing and resolution rules
+  (rollout buckets, overrides, resolution order), so Ring and its consumers
+  (WolfStar, WolfStar.rocks, Staryl) can't drift apart; `ExperimentManager`
+  resolves through its `resolveDefinition()`
 - `@discordjs/builders` - Discord slash command option builders
 - `@prisma/client` - Database ORM
 

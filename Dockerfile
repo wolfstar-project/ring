@@ -37,7 +37,7 @@ ENV pnpm_config_store_dir="/pnpm/store"
 # pnpm comes from its official image instead: a standalone binary, pinned to `packageManager` in
 # package.json, with no npm install and nothing fetched at run time. Keep the two in step: on a
 # mismatch pnpm downloads the `packageManager` version during the build.
-COPY --from=ghcr.io/pnpm/pnpm:12.14.0-alpine /opt/pnpm /opt/pnpm
+COPY --from=ghcr.io/pnpm/pnpm:12.21.0-alpine /opt/pnpm /opt/pnpm
 
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 

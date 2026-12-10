@@ -31,18 +31,18 @@ command if the VM default is older.
 
 ### Infrastructure (PostgreSQL)
 
-The `postgres-data` volume is declared `external: true`, so it must exist before
-the first `up` (once per VM, not per session):
-
-```bash
-docker volume create postgres-data
-```
-
 Start the database (once per VM session):
 
 ```bash
-docker compose -f .docker/compose.yml up postgres -d
+docker compose -f compose.dev.yaml up postgres -d
 ```
+
+`docker compose -f compose.dev.yaml up --build` also starts Redis and builds and
+runs the bot in a container (ports 3000 and 3001, bound to `127.0.0.1`). The
+image does not apply migrations: run `prisma migrate deploy` from the host.
+
+The `pnpm` image tag in the `Dockerfile` follows `packageManager` in
+`package.json`. The runtime image has no pnpm.
 
 Override in `src/.env.local` (gitignored):
 

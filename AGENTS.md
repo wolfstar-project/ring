@@ -37,6 +37,11 @@ Start the database (once per VM session):
 docker compose -f compose.dev.yaml up postgres -d
 ```
 
+PostgreSQL runs on **v18**, using the `postgres-18-data` volume. A VM session
+with data in the older `postgres-data` volume (pre-v18) needs a dump/restore
+first — see
+[docs/postgresql-18-migration.md](docs/postgresql-18-migration.md).
+
 `docker compose -f compose.dev.yaml up --build` also starts Redis and builds and
 runs the bot in a container (ports 3000 and 3001, bound to `127.0.0.1`). The
 image does not apply migrations: run `prisma migrate deploy` from the host.

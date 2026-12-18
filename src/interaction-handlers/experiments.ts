@@ -7,7 +7,6 @@ import {
 	buildListView,
 	buildMessageView,
 	decodeAction,
-	isExperimentListStatus,
 	loadExperimentListPage,
 	NeutralColor,
 	toRollout,
@@ -49,6 +48,7 @@ export class UserInteractionHandler extends InteractionHandler {
 			);
 			return buildMessageView(
 				"The action failed. The experiment may have changed or been deleted.",
+				{ list: action.list },
 			);
 		});
 		return deferred.update(asUpdate(view));
@@ -59,21 +59,20 @@ export class UserInteractionHandler extends InteractionHandler {
 		const now = new Date();
 
 		if (action._tag === "page") {
-			const status = isExperimentListStatus(action.status)
-				? action.status
-				: null;
 			const listPage = await loadExperimentListPage(
 				experiments,
-				{ category: action.category, status, botId: action.botId },
-				action.page,
+				action.list,
 				now,
 			);
 			return buildListView(listPage, now);
 		}
 
+		const { list } = action;
 		const experiment = await experiments.findById(action.key);
 		if (isNullish(experiment)) {
-			return buildMessageView(`\`${action.key}\` does not exist anymore.`);
+			return buildMessageView(`\`${action.key}\` does not exist anymore.`, {
+				list,
+			});
 		}
 
 		switch (action._tag) {
@@ -82,6 +81,7 @@ export class UserInteractionHandler extends InteractionHandler {
 					experiment,
 					overrideCount: await experiments.countOverrides(experiment.id),
 					now,
+					list,
 				});
 			case "toggle": {
 				const updated = await experiments.update(experiment.id, {
@@ -91,6 +91,7 @@ export class UserInteractionHandler extends InteractionHandler {
 					experiment: updated,
 					overrideCount: await experiments.countOverrides(experiment.id),
 					now,
+					list,
 					notice: `Experiment ${updated.enabled ? "enabled" : "disabled"}.`,
 				});
 			}
@@ -102,6 +103,7 @@ export class UserInteractionHandler extends InteractionHandler {
 					experiment: updated,
 					overrideCount: await experiments.countOverrides(experiment.id),
 					now,
+					list,
 					notice: `Rollout set to ${action.percent}%.`,
 				});
 			}
@@ -109,13 +111,14 @@ export class UserInteractionHandler extends InteractionHandler {
 				return buildDeleteConfirmView(
 					experiment,
 					await experiments.countOverrides(experiment.id),
+					list,
 				);
 			case "delete":
 				await experiments.delete(experiment.id);
-				return buildMessageView(
-					`Deleted experiment \`${experiment.id}\`.`,
-					NeutralColor,
-				);
+				return buildMessageView(`Deleted experiment \`${experiment.id}\`.`, {
+					color: NeutralColor,
+					list,
+				});
 		}
 	}
 }

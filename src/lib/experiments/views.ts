@@ -2,6 +2,7 @@
 // oxlint-disable unicorn/number-literal-case -- oxfmt lowercases hex literals.
 import type { Experiment } from "#generated/prisma";
 import type {
+	APIActionRowComponent,
 	APIButtonComponent,
 	APIComponentInContainer,
 	APIContainerComponent,
@@ -190,18 +191,8 @@ export function buildExperimentView(
 	const menu = buildExperimentMenu(experiment);
 	const components: APIComponentInContainer[] = [];
 	if (notice) components.push(text(notice), separator(false));
-	components.push(
-		menu
-			? {
-					type: ComponentType.Section,
-					components: [text(title)],
-					accessory: menu,
-				}
-			: text(title),
-		separator(true),
-		text(details),
-	);
-	if (!menu) components.push(text(LongKeyNote));
+	components.push(text(title), menu ? menuRow(menu) : text(LongKeyNote));
+	components.push(separator(true), text(details));
 
 	return container(StateColors[state], components);
 }
@@ -250,8 +241,8 @@ export function buildMessageView(
 	return container(color, [text(message)]);
 }
 
-/// One page of `/experiments list`: a Section per experiment with an overflow
-/// menu, then the pagination buttons.
+/// One page of `/experiments list`: each experiment's summary with its
+/// overflow menu below, then the pagination buttons.
 export function buildListView(
 	listPage: ExperimentListPage,
 	now: Date,
@@ -286,45 +277,36 @@ export function buildListView(
 		].join("\n");
 
 		const menu = buildListEntryMenu(experiment);
-		components.push(
-			menu
-				? {
-						type: ComponentType.Section,
-						components: [text(summary)],
-						accessory: menu,
-					}
-				: text(summary),
-		);
+		components.push(text(summary));
+		if (menu) components.push(menuRow(menu));
 	}
 
-	if (totalPages > 1) {
-		const pageAction = (target: number) =>
-			encodeAction({
-				_tag: "page",
-				page: target,
-				category: filters.category,
-				status: filters.status,
-				botId: filters.botId,
-			});
-
-		components.push(separator(true), {
-			type: ComponentType.ActionRow,
-			components: [
-				button(
-					pageAction(page - 1),
-					"Previous",
-					ButtonStyle.Secondary,
-					page <= 1,
-				),
-				button(
-					pageAction(page + 1),
-					"Next",
-					ButtonStyle.Secondary,
-					page >= totalPages,
-				),
-			],
+	const pageAction = (target: number) =>
+		encodeAction({
+			_tag: "page",
+			page: target,
+			category: filters.category,
+			status: filters.status,
+			botId: filters.botId,
 		});
-	}
+
+	components.push(separator(true), {
+		type: ComponentType.ActionRow,
+		components: [
+			button(
+				pageAction(page - 1),
+				"◀ Previous",
+				ButtonStyle.Secondary,
+				page <= 1,
+			),
+			button(
+				pageAction(page + 1),
+				"Next ▶",
+				ButtonStyle.Secondary,
+				page >= totalPages,
+			),
+		],
+	});
 
 	return container(BrandColor, components);
 }
@@ -431,6 +413,16 @@ function overflowMenu(
 		),
 	);
 	return fits ? { type: ComponentType.OverflowMenu, groups } : null;
+}
+
+/// The overflow menu sits in its own Action Row, never as a Section accessory.
+/// The menu is a preview component: a client that cannot render it drops the
+/// whole Section, which hid the experiment data. In a row, only the menu is
+/// lost and the text stays visible.
+function menuRow(
+	menu: APIOverflowMenuComponent,
+): APIActionRowComponent<APIOverflowMenuComponent> {
+	return { type: ComponentType.ActionRow, components: [menu] };
 }
 
 function formatBotScope(botId: string | null): string {

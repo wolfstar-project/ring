@@ -9,6 +9,7 @@ import type {
 	APIMenuActionItemComponent,
 	APIOverflowMenuComponent,
 	APIOverflowMenuGroup,
+	APISectionComponent,
 	APISeparatorComponent,
 	APITextDisplayComponent,
 } from "discord-api-types/v10";
@@ -241,8 +242,8 @@ export function buildMessageView(
 	return container(color, [text(message)]);
 }
 
-/// One page of `/experiments list`: each experiment's summary with its
-/// overflow menu below, then the pagination buttons.
+/// One page of `/experiments list`: each experiment's summary with a Details
+/// button, its overflow menu below, then the pagination buttons.
 export function buildListView(
 	listPage: ExperimentListPage,
 	now: Date,
@@ -276,8 +277,8 @@ export function buildListView(
 			`-# ${formatRolloutPercent(experiment.rollout)} rollout · ${formatBotScope(experiment.botId)} · ${experiment.entityType.toLowerCase()}`,
 		].join("\n");
 
+		components.push(detailsEntry(experiment.id, summary));
 		const menu = buildListEntryMenu(experiment);
-		components.push(text(summary));
 		if (menu) components.push(menuRow(menu));
 	}
 
@@ -361,17 +362,7 @@ function buildListEntryMenu(
 	experiment: Experiment,
 ): APIOverflowMenuComponent | null {
 	return overflowMenu([
-		{
-			components: [
-				{
-					type: ComponentType.MenuActionItem,
-					custom_id: encodeAction({ _tag: "view", key: experiment.id }),
-					label: "View details",
-					emoji: { name: "🔍" },
-				},
-				toggleItem(experiment),
-			],
-		},
+		{ components: [toggleItem(experiment)] },
 		{ components: [deleteItem(experiment.id)] },
 	]);
 }
@@ -413,6 +404,22 @@ function overflowMenu(
 		),
 	);
 	return fits ? { type: ComponentType.OverflowMenu, groups } : null;
+}
+
+/// A list entry is a Section whose accessory is a Details button. Buttons
+/// render on every client, so the detail view stays reachable when the
+/// overflow menu does not render.
+function detailsEntry(
+	key: string,
+	summary: string,
+): APISectionComponent | APITextDisplayComponent {
+	const customId = encodeAction({ _tag: "view", key });
+	if (customId.length > MaximumCustomIdLength) return text(summary);
+	return {
+		type: ComponentType.Section,
+		components: [text(summary)],
+		accessory: button(customId, "Details", ButtonStyle.Primary),
+	};
 }
 
 /// The overflow menu sits in its own Action Row, never as a Section accessory.
@@ -463,7 +470,7 @@ function separator(divider: boolean): APISeparatorComponent {
 function button(
 	customId: string,
 	label: string,
-	style: ButtonStyle.Danger | ButtonStyle.Secondary,
+	style: ButtonStyle.Danger | ButtonStyle.Primary | ButtonStyle.Secondary,
 	disabled = false,
 ): APIButtonComponent {
 	return {

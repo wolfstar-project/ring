@@ -420,7 +420,7 @@ export class UserCommand extends Command {
 			.addIntegerOption((option) =>
 				option
 					.setName("page")
-					.setDescription("Page number (5 results per page)")
+					.setDescription("Page number (4 results per page)")
 					.setMinValue(1),
 			),
 	)

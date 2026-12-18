@@ -27,10 +27,11 @@ export interface ExperimentListPage {
 	total: number;
 }
 
-/// Each list entry is a Section with an overflow menu. Discord allows 40
-/// components per message, so 5 entries leave room for the header and the
-/// pagination row.
-export const ExperimentsPerPage = 5;
+/// Each list entry uses 7 components: a Section with its text and Details
+/// button, plus an Action Row with the overflow menu and its 2 items. Discord
+/// allows 40 components per message, so 4 entries leave room for the header
+/// and the pagination row.
+export const ExperimentsPerPage = 4;
 
 export function isExperimentListStatus(
 	value: unknown,

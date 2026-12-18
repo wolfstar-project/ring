@@ -1,7 +1,7 @@
 overrides:
   ansi-regex: ^6.6.0
   minimist: ^1.2.8
-  "@wolfstar/http-framework": ^7.0.3
+  "@wolfstar/http-framework": ^7.2.0
   "@wolfstar/plugin-i18next": 4.0.1
 
 allowBuilds:
@@ -20,7 +20,8 @@ minimumReleaseAgeExclude:
   - "@wolfstar/cli@2.6.0"
   - "@wolfstar/env-utilities@2.3.1"
   - "@wolfstar/experiments@0.1.1"
-  - "@wolfstar/http-framework@6.2.2"
+  - "@wolfstar/discord-utilities@0.1.5"
+  - "@wolfstar/http-framework@7.2.0"
   - "@wolfstar/i18next-type-generator@3.1.6"
   - "@wolfstar/kit@0.2.0"
   - "@wolfstar/nitro-server@0.2.9"

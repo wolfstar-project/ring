@@ -2,6 +2,8 @@ import type { Experiment, Prisma } from "#generated/prisma";
 import type { ExperimentListStatus } from "#lib/experiments";
 import {
 	BotChoices,
+	ExperimentCategories,
+	FirstListPosition,
 	ExperimentBucket,
 	asReply,
 	buildExperimentKey,
@@ -27,14 +29,6 @@ import {
 	ApplicationIntegrationType,
 	MessageFlags,
 } from "discord-api-types/v10";
-
-const Categories = [
-	"moderation",
-	"leveling",
-	"welcome",
-	"logging",
-	"custom",
-] as const;
 
 @RegisterCommand((builder) =>
 	builder
@@ -122,6 +116,7 @@ export class UserCommand extends Command {
 					experiment: created,
 					overrideCount: 0,
 					now: new Date(),
+					list: FirstListPosition,
 					notice: "Experiment created.",
 				}),
 			),
@@ -256,10 +251,10 @@ export class UserCommand extends Command {
 
 		return interaction.reply(
 			asReply(
-				buildMessageView(
-					`Deleted experiment \`${options.experiment}\`.`,
-					NeutralColor,
-				),
+				buildMessageView(`Deleted experiment \`${options.experiment}\`.`, {
+					color: NeutralColor,
+					list: FirstListPosition,
+				}),
 			),
 		);
 	}
@@ -416,13 +411,7 @@ export class UserCommand extends Command {
 						{ name: "All", value: "all" },
 					),
 			)
-			.addStringOption(getBotIdOption())
-			.addIntegerOption((option) =>
-				option
-					.setName("page")
-					.setDescription("Page number (4 results per page)")
-					.setMinValue(1),
-			),
+			.addStringOption(getBotIdOption()),
 	)
 	public async list(
 		interaction: Command.ChatInputInteraction,
@@ -435,14 +424,17 @@ export class UserCommand extends Command {
 			});
 
 		const now = new Date();
+		// Pages change through the Previous and Next buttons, as in WolfStar.
 		const listPage = await loadExperimentListPage(
 			this.container.experiments,
 			{
-				category: normalizeOptional(options.category) ?? null,
-				status: options.status ?? null,
-				botId: normalizeOptional(options["bot-id"]) ?? null,
+				page: 1,
+				filters: {
+					category: normalizeOptional(options.category) ?? null,
+					status: options.status ?? null,
+					botId: normalizeOptional(options["bot-id"]) ?? null,
+				},
 			},
-			options.page ?? 1,
 			now,
 		);
 		return interaction.reply(asReply(buildListView(listPage, now)));
@@ -491,6 +483,7 @@ export class UserCommand extends Command {
 					experiment,
 					overrideCount,
 					now: new Date(),
+					list: FirstListPosition,
 					notice,
 				}),
 			),
@@ -502,7 +495,7 @@ export class UserCommand extends Command {
 
 interface CreateOptions {
 	name: string;
-	category: (typeof Categories)[number];
+	category: (typeof ExperimentCategories)[number];
 	"entity-type": string;
 	description?: string;
 	rollout?: number;
@@ -538,7 +531,6 @@ interface ListOptions {
 	category?: string;
 	status?: ExperimentListStatus;
 	"bot-id"?: string;
-	page?: number;
 }
 
 interface InfoOptions {
@@ -612,7 +604,9 @@ function getCategoryOption() {
 			.setName("category")
 			.setDescription("Feature category")
 			.setRequired(true)
-			.addChoices(...Categories.map((value) => ({ name: value, value })));
+			.addChoices(
+				...ExperimentCategories.map((value) => ({ name: value, value })),
+			);
 }
 
 function getCategoryFilterOption() {
@@ -620,7 +614,9 @@ function getCategoryFilterOption() {
 		new SlashCommandStringOption()
 			.setName("category")
 			.setDescription("Filter by category")
-			.addChoices(...Categories.map((value) => ({ name: value, value })));
+			.addChoices(
+				...ExperimentCategories.map((value) => ({ name: value, value })),
+			);
 }
 
 function getEntityTypeOption(required: boolean) {

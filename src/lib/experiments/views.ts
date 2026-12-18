@@ -13,7 +13,7 @@ import type {
 	APISeparatorComponent,
 	APITextDisplayComponent,
 } from "discord-api-types/v10";
-import type { ExperimentListPage } from "./listing";
+import type { ExperimentListPage, ExperimentListPosition } from "./listing";
 import { isNullishOrEmpty } from "@sapphire/utilities";
 import {
 	ButtonStyle,
@@ -22,39 +22,34 @@ import {
 	MessageFlags,
 	SeparatorSpacingSize,
 } from "discord-api-types/v10";
+import { BotChoices, decodeListPosition, encodeListPosition } from "./listing";
 import { toRollout } from "./normalize";
 
 /// The interaction handler piece name; it is the first segment of every
 /// custom ID below (see `src/interaction-handlers/experiments.ts`).
 export const ExperimentsHandlerName = "experiments";
 
-export const BotChoices = [
-	{ name: "WolfStar", value: "854714837388755004" },
-	{ name: "WolfStar (Beta)", value: "1288560050184650802" },
-	{ name: "Staryl", value: "1489991104672567386" },
-] as const;
-
 /// Rollout percentages offered in the overflow menu of an experiment.
 export const RolloutPresets = [0, 10, 25, 50, 100] as const;
 
 const MaximumCustomIdLength = 100;
 
-/// A custom ID encodes `<handler>.<action>.<arguments...>`. The default
-/// `StringIdParser` splits on `.`, so no argument may contain a dot.
-/// Experiment keys are slugified, so they never do.
+/// A custom ID encodes `<handler>.<action>.<arguments...>.<list position>`.
+/// The default `StringIdParser` splits on `.`, so no argument may contain a
+/// dot. Experiment keys are slugified, so they never do. Every action carries
+/// the list position, so the Back button returns to the same page.
 export type ExperimentsAction =
-	| { _tag: "view"; key: string }
-	| { _tag: "toggle"; key: string }
-	| { _tag: "rollout"; key: string; percent: number }
-	| { _tag: "confirm-delete"; key: string }
-	| { _tag: "delete"; key: string }
+	| { _tag: "view"; key: string; list: ExperimentListPosition }
+	| { _tag: "toggle"; key: string; list: ExperimentListPosition }
 	| {
-			_tag: "page";
-			page: number;
-			category: string | null;
-			status: string | null;
-			botId: string | null;
-	  };
+			_tag: "rollout";
+			key: string;
+			percent: number;
+			list: ExperimentListPosition;
+	  }
+	| { _tag: "confirm-delete"; key: string; list: ExperimentListPosition }
+	| { _tag: "delete"; key: string; list: ExperimentListPosition }
+	| { _tag: "page"; list: ExperimentListPosition };
 
 export function encodeAction(action: ExperimentsAction): string {
 	const segments: (string | number | null)[] = [
@@ -66,12 +61,12 @@ export function encodeAction(action: ExperimentsAction): string {
 			segments.push(action.key, action.percent);
 			break;
 		case "page":
-			segments.push(action.page, action.category, action.status, action.botId);
 			break;
 		default:
 			segments.push(action.key);
 			break;
 	}
+	segments.push(encodeListPosition(action.list));
 	return segments.map((segment) => segment ?? "").join(".");
 }
 
@@ -85,21 +80,25 @@ export function decodeAction(content: unknown): ExperimentsAction | null {
 		case "toggle":
 		case "confirm-delete":
 		case "delete": {
-			const [key] = rest;
-			return isNullishOrEmpty(key) ? null : { _tag: tag, key };
+			const [key, list] = rest;
+			if (isNullishOrEmpty(key)) return null;
+			return { _tag: tag, key, list: decodeListPosition(list) };
 		}
 		case "rollout": {
-			const [key, percent] = rest;
+			const [key, percent, list] = rest;
 			const parsed = Number(percent);
 			if (isNullishOrEmpty(key)) return null;
 			if (!(RolloutPresets as readonly number[]).includes(parsed)) return null;
-			return { _tag: "rollout", key, percent: parsed };
+			return {
+				_tag: "rollout",
+				key,
+				percent: parsed,
+				list: decodeListPosition(list),
+			};
 		}
 		case "page": {
-			const [page, category = null, status = null, botId = null] = rest;
-			const parsed = Number(page);
-			if (!Number.isSafeInteger(parsed) || parsed < 1) return null;
-			return { _tag: "page", page: parsed, category, status, botId };
+			const [list] = rest;
+			return { _tag: "page", list: decodeListPosition(list) };
 		}
 		default:
 			return null;
@@ -157,15 +156,17 @@ export interface ExperimentViewOptions {
 	experiment: Experiment;
 	overrideCount: number;
 	now: Date;
+	/// The list page the Back button returns to.
+	list: ExperimentListPosition;
 	notice?: string;
 }
 
-/// The detail card of one experiment, with every quick action in an overflow
-/// menu next to the title.
+/// The detail card of one experiment: every quick action in an overflow menu
+/// under the title, and a Back button to the list.
 export function buildExperimentView(
 	options: ExperimentViewOptions,
 ): ExperimentsView {
-	const { experiment, overrideCount, now, notice } = options;
+	const { experiment, overrideCount, now, list, notice } = options;
 	const state = getExperimentState(experiment, now);
 
 	const title = [
@@ -189,11 +190,16 @@ export function buildExperimentView(
 		`**Overrides:** ${overrideCount}`,
 	].join("\n");
 
-	const menu = buildExperimentMenu(experiment);
+	const menu = buildExperimentMenu(experiment, list);
 	const components: APIComponentInContainer[] = [];
 	if (notice) components.push(text(notice), separator(false));
 	components.push(text(title), menu ? menuRow(menu) : text(LongKeyNote));
-	components.push(separator(true), text(details));
+	components.push(
+		separator(true),
+		text(details),
+		separator(true),
+		backRow(list),
+	);
 
 	return container(StateColors[state], components);
 }
@@ -203,6 +209,7 @@ export function buildExperimentView(
 export function buildDeleteConfirmView(
 	experiment: Experiment,
 	overrideCount: number,
+	list: ExperimentListPosition,
 ): ExperimentsView {
 	const overrides =
 		overrideCount === 0
@@ -221,12 +228,12 @@ export function buildDeleteConfirmView(
 			type: ComponentType.ActionRow,
 			components: [
 				button(
-					encodeAction({ _tag: "delete", key: experiment.id }),
+					encodeAction({ _tag: "delete", key: experiment.id, list }),
 					"Delete",
 					ButtonStyle.Danger,
 				),
 				button(
-					encodeAction({ _tag: "view", key: experiment.id }),
+					encodeAction({ _tag: "view", key: experiment.id, list }),
 					"Cancel",
 					ButtonStyle.Secondary,
 				),
@@ -235,11 +242,16 @@ export function buildDeleteConfirmView(
 	]);
 }
 
+/// A one-line result, such as a deletion or a failure, with a Back button to
+/// the list when the message came from a list or detail view.
 export function buildMessageView(
 	message: string,
-	color = DangerColor,
+	options: { color?: number; list?: ExperimentListPosition } = {},
 ): ExperimentsView {
-	return container(color, [text(message)]);
+	const { color = DangerColor, list } = options;
+	const components: APIComponentInContainer[] = [text(message)];
+	if (list) components.push(backRow(list));
+	return container(color, components);
 }
 
 /// One page of `/experiments list`: each experiment's summary with a Details
@@ -249,6 +261,7 @@ export function buildListView(
 	now: Date,
 ): ExperimentsView {
 	const { experiments, filters, page, totalPages, total } = listPage;
+	const list: ExperimentListPosition = { page, filters };
 
 	const filterLabels = [
 		filters.category ? `category: ${filters.category}` : null,
@@ -277,19 +290,13 @@ export function buildListView(
 			`-# ${formatRolloutPercent(experiment.rollout)} rollout · ${formatBotScope(experiment.botId)} · ${experiment.entityType.toLowerCase()}`,
 		].join("\n");
 
-		components.push(detailsEntry(experiment.id, summary));
-		const menu = buildListEntryMenu(experiment);
+		components.push(detailsEntry(experiment.id, summary, list));
+		const menu = buildListEntryMenu(experiment, list);
 		if (menu) components.push(menuRow(menu));
 	}
 
 	const pageAction = (target: number) =>
-		encodeAction({
-			_tag: "page",
-			page: target,
-			category: filters.category,
-			status: filters.status,
-			botId: filters.botId,
-		});
+		encodeAction({ _tag: "page", list: { page: target, filters } });
 
 	components.push(separator(true), {
 		type: ComponentType.ActionRow,
@@ -323,18 +330,19 @@ const LongKeyNote =
 
 function buildExperimentMenu(
 	experiment: Experiment,
+	list: ExperimentListPosition,
 ): APIOverflowMenuComponent | null {
 	const key = experiment.id;
 	const groups: APIOverflowMenuGroup[] = [
 		{
 			label: "Status",
-			components: [toggleItem(experiment)],
+			components: [toggleItem(experiment, list)],
 		},
 		{
 			label: "Rollout",
 			components: RolloutPresets.map((percent) => ({
 				type: ComponentType.MenuActionItem,
-				custom_id: encodeAction({ _tag: "rollout", key, percent }),
+				custom_id: encodeAction({ _tag: "rollout", key, percent, list }),
 				label: `Set to ${percent}%`,
 				disabled: experiment.rollout === toRollout(percent),
 			})),
@@ -343,7 +351,7 @@ function buildExperimentMenu(
 			components: [
 				{
 					type: ComponentType.MenuActionItem,
-					custom_id: encodeAction({ _tag: "view", key }),
+					custom_id: encodeAction({ _tag: "view", key, list }),
 					label: "Refresh",
 					emoji: { name: "🔄" },
 				},
@@ -351,7 +359,7 @@ function buildExperimentMenu(
 		},
 		{
 			label: "Danger zone",
-			components: [deleteItem(key)],
+			components: [deleteItem(key, list)],
 		},
 	];
 
@@ -360,17 +368,21 @@ function buildExperimentMenu(
 
 function buildListEntryMenu(
 	experiment: Experiment,
+	list: ExperimentListPosition,
 ): APIOverflowMenuComponent | null {
 	return overflowMenu([
-		{ components: [toggleItem(experiment)] },
-		{ components: [deleteItem(experiment.id)] },
+		{ components: [toggleItem(experiment, list)] },
+		{ components: [deleteItem(experiment.id, list)] },
 	]);
 }
 
-function toggleItem(experiment: Experiment): APIMenuActionItemComponent {
+function toggleItem(
+	experiment: Experiment,
+	list: ExperimentListPosition,
+): APIMenuActionItemComponent {
 	return {
 		type: ComponentType.MenuActionItem,
-		custom_id: encodeAction({ _tag: "toggle", key: experiment.id }),
+		custom_id: encodeAction({ _tag: "toggle", key: experiment.id, list }),
 		label: experiment.enabled ? "Disable" : "Enable",
 		description: experiment.enabled
 			? "Stops serving this experiment"
@@ -379,10 +391,13 @@ function toggleItem(experiment: Experiment): APIMenuActionItemComponent {
 	};
 }
 
-function deleteItem(key: string): APIMenuActionItemComponent {
+function deleteItem(
+	key: string,
+	list: ExperimentListPosition,
+): APIMenuActionItemComponent {
 	return {
 		type: ComponentType.MenuActionItem,
-		custom_id: encodeAction({ _tag: "confirm-delete", key }),
+		custom_id: encodeAction({ _tag: "confirm-delete", key, list }),
 		label: "Delete",
 		description: "Asks for confirmation first",
 		style: MenuActionItemStyle.Danger,
@@ -412,8 +427,9 @@ function overflowMenu(
 function detailsEntry(
 	key: string,
 	summary: string,
+	list: ExperimentListPosition,
 ): APISectionComponent | APITextDisplayComponent {
-	const customId = encodeAction({ _tag: "view", key });
+	const customId = encodeAction({ _tag: "view", key, list });
 	if (customId.length > MaximumCustomIdLength) return text(summary);
 	return {
 		type: ComponentType.Section,
@@ -430,6 +446,21 @@ function menuRow(
 	menu: APIOverflowMenuComponent,
 ): APIActionRowComponent<APIOverflowMenuComponent> {
 	return { type: ComponentType.ActionRow, components: [menu] };
+}
+
+function backRow(
+	list: ExperimentListPosition,
+): APIActionRowComponent<APIButtonComponent> {
+	return {
+		type: ComponentType.ActionRow,
+		components: [
+			button(
+				encodeAction({ _tag: "page", list }),
+				"◀ Back to list",
+				ButtonStyle.Secondary,
+			),
+		],
+	};
 }
 
 function formatBotScope(botId: string | null): string {

@@ -1,10 +1,22 @@
-import type { Prisma } from "#generated/prisma";
-import { ExperimentBucket, buildExperimentKey } from "#lib/experiments";
+import type { Experiment, Prisma } from "#generated/prisma";
+import type { ExperimentListStatus } from "#lib/experiments";
+import {
+	BotChoices,
+	ExperimentBucket,
+	asReply,
+	buildExperimentKey,
+	buildExperimentView,
+	buildListView,
+	buildMessageView,
+	loadExperimentListPage,
+	NeutralColor,
+	toRollout,
+} from "#lib/experiments";
 import {
 	SlashCommandIntegerOption,
 	SlashCommandStringOption,
 } from "@discordjs/builders";
-import { codeBlock, isNullish, isNullishOrEmpty } from "@sapphire/utilities";
+import { isNullish, isNullishOrEmpty } from "@sapphire/utilities";
 import { envParseArray } from "@wolfstar/env-utilities";
 import {
 	Command,
@@ -23,14 +35,6 @@ const Categories = [
 	"logging",
 	"custom",
 ] as const;
-
-const BotChoices = [
-	{ name: "WolfStar", value: "854714837388755004" },
-	{ name: "WolfStar (Beta)", value: "1288560050184650802" },
-	{ name: "Staryl", value: "1489991104672567386" },
-] as const;
-
-const ExperimentsPerPage = 10;
 
 @RegisterCommand((builder) =>
 	builder
@@ -90,8 +94,9 @@ export class UserCommand extends Command {
 			botId,
 		});
 
+		let created;
 		try {
-			await this.container.experiments.create({
+			created = await this.container.experiments.create({
 				id,
 				name: options.name,
 				description: normalizeOptional(options.description) ?? null,
@@ -111,10 +116,16 @@ export class UserCommand extends Command {
 			});
 		}
 
-		return interaction.reply({
-			content: `Created experiment \`${id}\`.`,
-			flags: MessageFlags.Ephemeral,
-		});
+		return interaction.reply(
+			asReply(
+				buildExperimentView({
+					experiment: created,
+					overrideCount: 0,
+					now: new Date(),
+					notice: "Experiment created.",
+				}),
+			),
+		);
 	}
 
 	@RegisterSubcommand((builder) =>
@@ -182,8 +193,12 @@ export class UserCommand extends Command {
 			endDate,
 		};
 
+		let updated;
 		try {
-			await this.container.experiments.update(options.experiment, data);
+			updated = await this.container.experiments.update(
+				options.experiment,
+				data,
+			);
 		} catch (error) {
 			this.container.logger.error(error);
 			return interaction.reply({
@@ -192,10 +207,11 @@ export class UserCommand extends Command {
 			});
 		}
 
-		return interaction.reply({
-			content: `Updated experiment \`${options.experiment}\`.`,
-			flags: MessageFlags.Ephemeral,
-		});
+		return this.replyWithExperiment(
+			interaction,
+			updated,
+			"Experiment updated.",
+		);
 	}
 
 	@RegisterSubcommand((builder) =>
@@ -238,10 +254,14 @@ export class UserCommand extends Command {
 			});
 		}
 
-		return interaction.reply({
-			content: `Deleted experiment \`${options.experiment}\`.`,
-			flags: MessageFlags.Ephemeral,
-		});
+		return interaction.reply(
+			asReply(
+				buildMessageView(
+					`Deleted experiment \`${options.experiment}\`.`,
+					NeutralColor,
+				),
+			),
+		);
 	}
 
 	@RegisterSubcommand((builder) =>
@@ -310,14 +330,20 @@ export class UserCommand extends Command {
 				entityType,
 				entityId,
 			);
-			const content =
+			const notice =
 				count === 0
 					? "There was no override to remove."
 					: `Removed the override for \`${entityId}\`.`;
-			return interaction.reply({
-				content: content,
-				flags: MessageFlags.Ephemeral,
-			});
+			const experiment = await this.container.experiments.findById(
+				options.experiment,
+			);
+			if (isNullish(experiment)) {
+				return interaction.reply({
+					content: notice,
+					flags: MessageFlags.Ephemeral,
+				});
+			}
+			return this.replyWithExperiment(interaction, experiment, notice);
 		}
 
 		const bucket = toBucketValue(options.bucket);
@@ -367,10 +393,11 @@ export class UserCommand extends Command {
 			});
 		}
 
-		return interaction.reply({
-			content: `Set override for \`${entityId}\` on \`${options.experiment}\`.`,
-			flags: MessageFlags.Ephemeral,
-		});
+		return this.replyWithExperiment(
+			interaction,
+			experiment,
+			`Set the override for \`${entityId}\`.`,
+		);
 	}
 
 	@RegisterSubcommand((builder) =>
@@ -393,7 +420,7 @@ export class UserCommand extends Command {
 			.addIntegerOption((option) =>
 				option
 					.setName("page")
-					.setDescription("Page number (10 results per page)")
+					.setDescription("Page number (5 results per page)")
 					.setMinValue(1),
 			),
 	)
@@ -408,64 +435,17 @@ export class UserCommand extends Command {
 			});
 
 		const now = new Date();
-		const where: Prisma.ExperimentWhereInput = {};
-		if (!isNullishOrEmpty(options.category)) where.category = options.category;
-		if (!isNullishOrEmpty(options["bot-id"])) where.botId = options["bot-id"];
-
-		switch (options.status) {
-			case "disabled":
-				where.enabled = false;
-				break;
-			case "expired":
-				where.endDate = { lt: now };
-				break;
-			case "active":
-				where.enabled = true;
-				where.AND = [
-					{ OR: [{ startDate: null }, { startDate: { lte: now } }] },
-					{ OR: [{ endDate: null }, { endDate: { gte: now } }] },
-				];
-				break;
-			default:
-				break;
-		}
-
-		const page = Math.max(1, options.page ?? 1);
-		const [total, experiments] = await Promise.all([
-			this.container.experiments.count(where),
-			this.container.experiments.list({
-				where,
-				skip: (page - 1) * ExperimentsPerPage,
-				take: ExperimentsPerPage,
-			}),
-		]);
-
-		const totalPages = Math.max(1, Math.ceil(total / ExperimentsPerPage));
-
-		if (experiments.length === 0) {
-			if (total === 0) {
-				return interaction.reply({
-					content: "No experiments matched those filters.",
-					flags: MessageFlags.Ephemeral,
-				});
-			}
-			return interaction.reply({
-				content: `No experiments on page ${page} of ${totalPages}.`,
-				flags: MessageFlags.Ephemeral,
-			});
-		}
-
-		const lines = experiments.map((experiment) => {
-			const scope = experiment.botId ?? "global";
-			const state = experiment.enabled ? "on" : "off";
-			const rollout = formatRolloutPercent(experiment.rollout);
-			return `${experiment.id} [${state}, ${rollout}, ${scope}]`;
-		});
-		const header = `Page ${page}/${totalPages} (${total} experiment${total === 1 ? "" : "s"})`;
-		return interaction.reply({
-			content: codeBlock([header, ...lines].join("\n")),
-			flags: MessageFlags.Ephemeral,
-		});
+		const listPage = await loadExperimentListPage(
+			this.container.experiments,
+			{
+				category: normalizeOptional(options.category) ?? null,
+				status: options.status ?? null,
+				botId: normalizeOptional(options["bot-id"]) ?? null,
+			},
+			options.page ?? 1,
+			now,
+		);
+		return interaction.reply(asReply(buildListView(listPage, now)));
 	}
 
 	@RegisterSubcommand((builder) =>
@@ -494,29 +474,27 @@ export class UserCommand extends Command {
 			});
 		}
 
+		return this.replyWithExperiment(interaction, experiment);
+	}
+
+	private async replyWithExperiment(
+		interaction: Command.ChatInputInteraction,
+		experiment: Experiment,
+		notice?: string,
+	) {
 		const overrideCount = await this.container.experiments.countOverrides(
 			experiment.id,
 		);
-
-		const lines = [
-			`Key         : ${experiment.id}`,
-			`Name        : ${experiment.name}`,
-			`Category    : ${experiment.category}`,
-			`Entity type : ${experiment.entityType}`,
-			`Rollout     : ${formatRolloutPercent(experiment.rollout)} (${experiment.rollout}/10000)`,
-			`Enabled     : ${experiment.enabled ? "yes" : "no"}`,
-			`Bot scope   : ${experiment.botId ?? "global"}`,
-			`Starts      : ${experiment.startDate?.toISOString() ?? "—"}`,
-			`Ends        : ${experiment.endDate?.toISOString() ?? "—"}`,
-			`Overrides   : ${overrideCount}`,
-		];
-		if (!isNullishOrEmpty(experiment.description)) {
-			lines.push(`Description : ${experiment.description}`);
-		}
-		return interaction.reply({
-			content: codeBlock(lines.join("\n")),
-			flags: MessageFlags.Ephemeral,
-		});
+		return interaction.reply(
+			asReply(
+				buildExperimentView({
+					experiment,
+					overrideCount,
+					now: new Date(),
+					notice,
+				}),
+			),
+		);
 	}
 
 	private static readonly ClientOwners = envParseArray("CLIENT_OWNERS");
@@ -558,7 +536,7 @@ interface OverrideOptions {
 
 interface ListOptions {
 	category?: string;
-	status?: "active" | "disabled" | "expired" | "all";
+	status?: ExperimentListStatus;
 	"bot-id"?: string;
 	page?: number;
 }
@@ -596,17 +574,6 @@ function toEntityType(value: string): "GUILD" | "USER" | "BOTH" {
 	if (value === "user") return "USER";
 	if (value === "both") return "BOTH";
 	return "GUILD";
-}
-
-function toRollout(percent?: number): number {
-	if (isNullish(percent)) return 0;
-	return Math.max(0, Math.min(100, percent)) * 100;
-}
-
-/// Formats a 0-10000 rollout as an exact percentage (e.g. `0.5%`, `50%`),
-/// avoiding the precision loss of rounding to whole percents.
-function formatRolloutPercent(rollout: number): string {
-	return `${rollout / 100}%`;
 }
 
 function toBucketValue(value?: string): ExperimentBucket | null {

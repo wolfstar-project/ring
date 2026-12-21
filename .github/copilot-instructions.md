@@ -89,6 +89,19 @@
   `src/lib/setup/experiments.ts`, and is the only path commands, routes, and the
   resolver use to reach experiment data — don't call
   `container.prisma.experiment.*` directly outside it
+- **Interaction Handlers**: Button and overflow-menu clicks from a command's
+  Components v2 reply are routed to `InteractionHandler` pieces
+  (`@wolfstar/http-framework`), auto-loaded from `src/interaction-handlers/`
+  the same way commands load from `src/commands/` and routes from
+  `src/routes/` (`container.stores.get("interaction-handlers")`). A handler's
+  `run()` receives the decoded custom ID value, re-checks any permission the
+  original command checked (the view may stay open after the allowed-user list
+  changes), and re-renders the message in place with
+  `interaction.deferUpdate()` then `deferred.update(...)` — it never sends a
+  new message. Encode enough state in the custom ID (the list page/filters,
+  the target entity's key, the action) to resolve the click without a lookup
+  table; see `src/interaction-handlers/experiments.ts` with
+  `src/lib/experiments/views.ts` (`decodeAction`, `asUpdate`) for the pattern.
 
 ### Directory Structure
 
@@ -99,6 +112,8 @@
   `@wolfstar/plugin-api` `Middleware` pieces, run in ascending `position` order
   before route dispatch
 - `src/commands/` - Discord slash commands using decorator pattern
+- `src/interaction-handlers/` - `InteractionHandler` pieces that handle
+  button/overflow-menu clicks from a command's Components v2 reply
 - `src/lib/setup/` - Application initialization (Prisma, Redis, experiments);
   i18n is configured via the `i18n` option on the `Client` constructor in
   `src/main.ts` instead, and the logger (`container.logger`) is wired in

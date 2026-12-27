@@ -67,7 +67,7 @@
 		"eslint-plugin-regexp": "^3.3.3",
 		"oxfmt": "^0.82.0",
 		"oxlint": "^1.97.0",
-		"prisma": "^7.10.1",
+		"prisma": "^8.0.1",
 		"taze": "^21.3.0",
 		"tsdown": "^0.23.10",
 		"typescript": "~7.0.2"

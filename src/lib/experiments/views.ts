@@ -1,6 +1,6 @@
 // oxlint-disable no-underscore-dangle -- `_tag` is the discriminant of tagged unions.
 // oxlint-disable unicorn/number-literal-case -- oxfmt lowercases hex literals.
-import type { Experiment } from "#generated/prisma";
+import type { Experiment } from "#lib/database";
 import type {
 	APIActionRowComponent,
 	APIButtonComponent,

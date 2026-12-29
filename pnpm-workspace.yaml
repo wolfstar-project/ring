@@ -5,9 +5,7 @@ overrides:
   "@wolfstar/plugin-i18next": 4.0.1
 
 allowBuilds:
-  "@prisma/client": true
-  "@prisma/engines": true
-  prisma: true
+  esbuild: false
 
 dedupePeers: true
 

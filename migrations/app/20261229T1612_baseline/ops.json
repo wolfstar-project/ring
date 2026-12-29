@@ -1,0 +1,459 @@
+[
+	{
+		"id": "schema.public",
+		"label": "Create schema \"public\"",
+		"operationClass": "additive",
+		"target": {
+			"id": "postgres"
+		},
+		"precheck": [],
+		"execute": [
+			{
+				"description": "Create schema \"public\"",
+				"sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+				"params": []
+			}
+		],
+		"postcheck": []
+	},
+	{
+		"id": "createNativeEnumType.experiment_entity_type",
+		"label": "Create enum type \"experiment_entity_type\"",
+		"operationClass": "additive",
+		"target": {
+			"id": "postgres",
+			"details": {
+				"schema": "public",
+				"objectType": "type",
+				"name": "experiment_entity_type"
+			}
+		},
+		"precheck": [],
+		"execute": [
+			{
+				"description": "create enum type \"experiment_entity_type\"",
+				"sql": "CREATE TYPE \"public\".\"experiment_entity_type\" AS ENUM ('GUILD', 'USER', 'BOTH')",
+				"params": []
+			}
+		],
+		"postcheck": []
+	},
+	{
+		"id": "table.experiment",
+		"label": "Create table \"experiment\"",
+		"summary": "Creates table \"experiment\"",
+		"operationClass": "additive",
+		"target": {
+			"id": "postgres",
+			"details": {
+				"schema": "public",
+				"objectType": "table",
+				"name": "experiment"
+			}
+		},
+		"precheck": [
+			{
+				"description": "ensure table \"experiment\" does not exist",
+				"sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+				"params": ["\"public\".\"experiment\""],
+				"expectation": {
+					"expects": "absent",
+					"object": "table \"experiment\""
+				}
+			}
+		],
+		"execute": [
+			{
+				"description": "create table \"experiment\"",
+				"sql": "CREATE TABLE \"public\".\"experiment\" (\n  \"bot_id\" text,\n  \"category\" text NOT NULL,\n  \"created_at\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"created_by\" text NOT NULL,\n  \"description\" text,\n  \"enabled\" bool DEFAULT false NOT NULL,\n  \"end_date\" timestamp(3),\n  \"entity_type\" \"experiment_entity_type\" DEFAULT 'GUILD'::\"experiment_entity_type\" NOT NULL,\n  \"id\" text NOT NULL,\n  \"name\" text NOT NULL,\n  \"rollout\" int2 DEFAULT 0 NOT NULL,\n  \"start_date\" timestamp(3),\n  \"updated_at\" timestamp(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+				"params": []
+			}
+		],
+		"postcheck": [
+			{
+				"description": "verify table \"experiment\" exists",
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+				"params": ["\"public\".\"experiment\"", "r", "p"],
+				"expectation": {
+					"expects": "present",
+					"object": "table \"experiment\""
+				}
+			}
+		]
+	},
+	{
+		"id": "table.experiment_override",
+		"label": "Create table \"experiment_override\"",
+		"summary": "Creates table \"experiment_override\"",
+		"operationClass": "additive",
+		"target": {
+			"id": "postgres",
+			"details": {
+				"schema": "public",
+				"objectType": "table",
+				"name": "experiment_override"
+			}
+		},
+		"precheck": [
+			{
+				"description": "ensure table \"experiment_override\" does not exist",
+				"sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+				"params": ["\"public\".\"experiment_override\""],
+				"expectation": {
+					"expects": "absent",
+					"object": "table \"experiment_override\""
+				}
+			}
+		],
+		"execute": [
+			{
+				"description": "create table \"experiment_override\"",
+				"sql": "CREATE TABLE \"public\".\"experiment_override\" (\n  \"bucket\" int2 NOT NULL,\n  \"created_at\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"created_by\" text NOT NULL,\n  \"entity_id\" text NOT NULL,\n  \"entity_type\" \"experiment_entity_type\" NOT NULL,\n  \"experiment_id\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"reason\" text,\n  PRIMARY KEY (\"id\")\n)",
+				"params": []
+			}
+		],
+		"postcheck": [
+			{
+				"description": "verify table \"experiment_override\" exists",
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+				"params": ["\"public\".\"experiment_override\"", "r", "p"],
+				"expectation": {
+					"expects": "present",
+					"object": "table \"experiment_override\""
+				}
+			}
+		]
+	},
+	{
+		"id": "table.guild",
+		"label": "Create table \"guild\"",
+		"summary": "Creates table \"guild\"",
+		"operationClass": "additive",
+		"target": {
+			"id": "postgres",
+			"details": {
+				"schema": "public",
+				"objectType": "table",
+				"name": "guild"
+			}
+		},
+		"precheck": [
+			{
+				"description": "ensure table \"guild\" does not exist",
+				"sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+				"params": ["\"public\".\"guild\""],
+				"expectation": {
+					"expects": "absent",
+					"object": "table \"guild\""
+				}
+			}
+		],
+		"execute": [
+			{
+				"description": "create table \"guild\"",
+				"sql": "CREATE TABLE \"public\".\"guild\" (\n  \"id\" int8 NOT NULL,\n  \"maximum_allowed_invite_codes\" int2 DEFAULT 25 NOT NULL,\n  \"maximum_allowed_links\" int2 DEFAULT 25 NOT NULL,\n  \"maximum_filtered_reactions\" int2 DEFAULT 50 NOT NULL,\n  \"maximum_filtered_words\" int2 DEFAULT 50 NOT NULL,\n  \"maximum_reddit_subscriptions\" int2 DEFAULT 30 NOT NULL,\n  \"maximum_twitch_subscriptions\" int2 DEFAULT 15 NOT NULL,\n  \"maximum_youtube_subscriptions\" int2 DEFAULT 10 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+				"params": []
+			}
+		],
+		"postcheck": [
+			{
+				"description": "verify table \"guild\" exists",
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+				"params": ["\"public\".\"guild\"", "r", "p"],
+				"expectation": {
+					"expects": "present",
+					"object": "table \"guild\""
+				}
+			}
+		]
+	},
+	{
+		"id": "index.experiment.experiment_bot_id_idx",
+		"label": "Create index \"experiment_bot_id_idx\" on \"experiment\"",
+		"operationClass": "additive",
+		"target": {
+			"id": "postgres",
+			"details": {
+				"schema": "public",
+				"objectType": "index",
+				"name": "experiment_bot_id_idx",
+				"table": "experiment"
+			}
+		},
+		"precheck": [
+			{
+				"description": "ensure index \"experiment_bot_id_idx\" does not exist",
+				"sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+				"params": ["\"public\".\"experiment_bot_id_idx\""],
+				"expectation": {
+					"expects": "absent",
+					"object": "index \"experiment_bot_id_idx\""
+				}
+			}
+		],
+		"execute": [
+			{
+				"description": "create index \"experiment_bot_id_idx\"",
+				"sql": "CREATE INDEX \"experiment_bot_id_idx\" ON \"public\".\"experiment\" (\"bot_id\")",
+				"params": []
+			}
+		],
+		"postcheck": [
+			{
+				"description": "verify index \"experiment_bot_id_idx\" exists on \"experiment\" with the planned definition",
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+				"params": [
+					"\"public\".\"experiment_bot_id_idx\"",
+					"i",
+					"I",
+					"\"public\".\"experiment\"",
+					"btree",
+					"[\"bot_id\"]",
+					"[0]"
+				]
+			}
+		]
+	},
+	{
+		"id": "index.experiment.experiment_category_idx",
+		"label": "Create index \"experiment_category_idx\" on \"experiment\"",
+		"operationClass": "additive",
+		"target": {
+			"id": "postgres",
+			"details": {
+				"schema": "public",
+				"objectType": "index",
+				"name": "experiment_category_idx",
+				"table": "experiment"
+			}
+		},
+		"precheck": [
+			{
+				"description": "ensure index \"experiment_category_idx\" does not exist",
+				"sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+				"params": ["\"public\".\"experiment_category_idx\""],
+				"expectation": {
+					"expects": "absent",
+					"object": "index \"experiment_category_idx\""
+				}
+			}
+		],
+		"execute": [
+			{
+				"description": "create index \"experiment_category_idx\"",
+				"sql": "CREATE INDEX \"experiment_category_idx\" ON \"public\".\"experiment\" (\"category\")",
+				"params": []
+			}
+		],
+		"postcheck": [
+			{
+				"description": "verify index \"experiment_category_idx\" exists on \"experiment\" with the planned definition",
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+				"params": [
+					"\"public\".\"experiment_category_idx\"",
+					"i",
+					"I",
+					"\"public\".\"experiment\"",
+					"btree",
+					"[\"category\"]",
+					"[0]"
+				]
+			}
+		]
+	},
+	{
+		"id": "index.experiment.experiment_enabled_idx",
+		"label": "Create index \"experiment_enabled_idx\" on \"experiment\"",
+		"operationClass": "additive",
+		"target": {
+			"id": "postgres",
+			"details": {
+				"schema": "public",
+				"objectType": "index",
+				"name": "experiment_enabled_idx",
+				"table": "experiment"
+			}
+		},
+		"precheck": [
+			{
+				"description": "ensure index \"experiment_enabled_idx\" does not exist",
+				"sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+				"params": ["\"public\".\"experiment_enabled_idx\""],
+				"expectation": {
+					"expects": "absent",
+					"object": "index \"experiment_enabled_idx\""
+				}
+			}
+		],
+		"execute": [
+			{
+				"description": "create index \"experiment_enabled_idx\"",
+				"sql": "CREATE INDEX \"experiment_enabled_idx\" ON \"public\".\"experiment\" (\"enabled\")",
+				"params": []
+			}
+		],
+		"postcheck": [
+			{
+				"description": "verify index \"experiment_enabled_idx\" exists on \"experiment\" with the planned definition",
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+				"params": [
+					"\"public\".\"experiment_enabled_idx\"",
+					"i",
+					"I",
+					"\"public\".\"experiment\"",
+					"btree",
+					"[\"enabled\"]",
+					"[0]"
+				]
+			}
+		]
+	},
+	{
+		"id": "index.experiment_override.experiment_override_entity_id_idx",
+		"label": "Create index \"experiment_override_entity_id_idx\" on \"experiment_override\"",
+		"operationClass": "additive",
+		"target": {
+			"id": "postgres",
+			"details": {
+				"schema": "public",
+				"objectType": "index",
+				"name": "experiment_override_entity_id_idx",
+				"table": "experiment_override"
+			}
+		},
+		"precheck": [
+			{
+				"description": "ensure index \"experiment_override_entity_id_idx\" does not exist",
+				"sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+				"params": ["\"public\".\"experiment_override_entity_id_idx\""],
+				"expectation": {
+					"expects": "absent",
+					"object": "index \"experiment_override_entity_id_idx\""
+				}
+			}
+		],
+		"execute": [
+			{
+				"description": "create index \"experiment_override_entity_id_idx\"",
+				"sql": "CREATE INDEX \"experiment_override_entity_id_idx\" ON \"public\".\"experiment_override\" (\"entity_id\")",
+				"params": []
+			}
+		],
+		"postcheck": [
+			{
+				"description": "verify index \"experiment_override_entity_id_idx\" exists on \"experiment_override\" with the planned definition",
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+				"params": [
+					"\"public\".\"experiment_override_entity_id_idx\"",
+					"i",
+					"I",
+					"\"public\".\"experiment_override\"",
+					"btree",
+					"[\"entity_id\"]",
+					"[0]"
+				]
+			}
+		]
+	},
+	{
+		"id": "index.experiment_override.experiment_override_experiment_id_entity_type_entity_id_key",
+		"label": "Create index \"experiment_override_experiment_id_entity_type_entity_id_key\" on \"experiment_override\"",
+		"operationClass": "additive",
+		"target": {
+			"id": "postgres",
+			"details": {
+				"schema": "public",
+				"objectType": "index",
+				"name": "experiment_override_experiment_id_entity_type_entity_id_key",
+				"table": "experiment_override"
+			}
+		},
+		"precheck": [
+			{
+				"description": "ensure index \"experiment_override_experiment_id_entity_type_entity_id_key\" does not exist",
+				"sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+				"params": [
+					"\"public\".\"experiment_override_experiment_id_entity_type_entity_id_key\""
+				],
+				"expectation": {
+					"expects": "absent",
+					"object": "index \"experiment_override_experiment_id_entity_type_entity_id_key\""
+				}
+			}
+		],
+		"execute": [
+			{
+				"description": "create index \"experiment_override_experiment_id_entity_type_entity_id_key\"",
+				"sql": "CREATE UNIQUE INDEX \"experiment_override_experiment_id_entity_type_entity_id_key\" ON \"public\".\"experiment_override\" (\"experiment_id\", \"entity_type\", \"entity_id\")",
+				"params": []
+			}
+		],
+		"postcheck": [
+			{
+				"description": "verify index \"experiment_override_experiment_id_entity_type_entity_id_key\" exists on \"experiment_override\" with the planned definition",
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+				"params": [
+					"\"public\".\"experiment_override_experiment_id_entity_type_entity_id_key\"",
+					"i",
+					"I",
+					"\"public\".\"experiment_override\"",
+					"btree",
+					"[\"experiment_id\",\"entity_type\",\"entity_id\"]",
+					"[0,0,0]"
+				]
+			}
+		]
+	},
+	{
+		"id": "foreignKey.experiment_override.experiment_override_experiment_id_fkey",
+		"label": "Add foreign key \"experiment_override_experiment_id_fkey\" on \"experiment_override\"",
+		"operationClass": "additive",
+		"target": {
+			"id": "postgres",
+			"details": {
+				"schema": "public",
+				"objectType": "foreignKey",
+				"name": "experiment_override_experiment_id_fkey",
+				"table": "experiment_override"
+			}
+		},
+		"precheck": [
+			{
+				"description": "ensure FK \"experiment_override_experiment_id_fkey\" does not exist",
+				"sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+				"params": [
+					"experiment_override_experiment_id_fkey",
+					"public",
+					"\"public\".\"experiment_override\""
+				],
+				"expectation": {
+					"expects": "absent",
+					"object": "FK \"experiment_override_experiment_id_fkey\" on \"experiment_override\""
+				}
+			}
+		],
+		"execute": [
+			{
+				"description": "add FK \"experiment_override_experiment_id_fkey\"",
+				"sql": "ALTER TABLE \"public\".\"experiment_override\"\nADD CONSTRAINT \"experiment_override_experiment_id_fkey\"\nFOREIGN KEY (\"experiment_id\")\nREFERENCES \"public\".\"experiment\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+			}
+		],
+		"postcheck": [
+			{
+				"description": "verify FK \"experiment_override_experiment_id_fkey\" exists with the planned columns, referenced table and actions",
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+				"params": [
+					"experiment_override_experiment_id_fkey",
+					"public",
+					"\"public\".\"experiment_override\"",
+					"f",
+					"[\"experiment_id\"]",
+					"\"public\".\"experiment\"",
+					"[\"id\"]",
+					"c",
+					"c"
+				]
+			}
+		]
+	}
+]

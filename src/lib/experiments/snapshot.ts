@@ -1,9 +1,10 @@
-import type { Experiment, ExperimentOverride } from "#generated/prisma";
+import type { Experiment, ExperimentOverride } from "#lib/database";
 import type {
 	ExperimentDefinition,
 	ExperimentSnapshot,
 } from "@wolfstar/experiments";
 import { createHash } from "node:crypto";
+import { and, or } from "@prisma/orm-postgres/orm-client";
 import { container } from "@sapphire/pieces";
 import { isNullishOrEmpty } from "@sapphire/utilities";
 import { ExperimentBucket } from "@wolfstar/experiments";
@@ -60,22 +61,22 @@ export async function buildSnapshot(
 	botId: string | null,
 ): Promise<ExperimentSnapshot> {
 	const now = new Date();
-	const experiments = await container.prisma.experiment.findMany({
-		where: {
-			enabled: true,
-			OR: [{ endDate: null }, { endDate: { gte: now } }],
-			AND: [
-				botId === null ? { botId: null } : { OR: [{ botId }, { botId: null }] },
-			],
-		},
-		include: {
-			overrides: {
-				select: { entityId: true, entityType: true, bucket: true },
-				orderBy: [{ entityType: "asc" }, { entityId: "asc" }],
-			},
-		},
-		orderBy: { id: "asc" },
-	});
+	const experiments = await container.prisma.orm.public.Experiment.where((e) =>
+		and(
+			e.enabled.eq(true),
+			or(e.endDate.isNull(), e.endDate.gte(now)),
+			botId === null
+				? e.botId.isNull()
+				: or(e.botId.eq(botId), e.botId.isNull()),
+		),
+	)
+		.include("overrides", (overrides) =>
+			overrides
+				.select("entityId", "entityType", "bucket")
+				.orderBy([(o) => o.entityType.asc(), (o) => o.entityId.asc()]),
+		)
+		.orderBy((e) => e.id.asc())
+		.all();
 
 	return {
 		version: 1,

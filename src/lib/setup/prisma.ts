@@ -1,17 +1,11 @@
-import { PrismaClient } from "#generated/prisma";
-import { PrismaPg } from "@prisma/adapter-pg";
+import type { Database } from "#lib/database";
+import { createDatabase } from "#lib/database";
 import { container } from "@wolfstar/http-framework";
 
-const adapter = new PrismaPg({
-	connectionString: `${process.env.DATABASE_URL}`,
-});
-const prisma = new PrismaClient({ adapter });
-container.prisma = prisma;
-
-export type { Experiment, ExperimentOverride, Guild } from "#generated/prisma";
+container.prisma = createDatabase(`${process.env.DATABASE_URL}`);
 
 declare module "@sapphire/pieces" {
 	interface Container {
-		prisma: PrismaClient;
+		prisma: Database;
 	}
 }

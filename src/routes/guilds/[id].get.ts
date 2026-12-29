@@ -1,3 +1,4 @@
+import type { GuildLimitField } from "#types/limits";
 import type { ApiRequest, ApiResponse } from "@wolfstar/plugin-api";
 import { Authenticated } from "#lib/api/decorators";
 import { container } from "@sapphire/pieces";
@@ -25,10 +26,14 @@ export class GuildRoute extends Route {
 				.json({ success: false, message: "Invalid Guild ID" });
 		}
 
-		const data = await container.prisma.guild.findFirst({
-			where: { id },
-			select: request.mappings.properties,
-		});
+		const data = await container.prisma.orm.public.Guild.where({ id })
+			.select(
+				...(Object.keys(request.mappings.properties) as [
+					GuildLimitField,
+					...GuildLimitField[],
+				]),
+			)
+			.first();
 		return response
 			.status(HttpCodes.OK)
 			.json(data ?? request.mappings.defaults);

@@ -7,7 +7,7 @@ For a new development database, run:
 
 ```bash
 docker compose -f compose.dev.yaml up postgres -d
-pnpm exec prisma migrate deploy
+pnpm exec prisma db migrate
 ```
 
 PostgreSQL 18 cannot start directly from a PostgreSQL 15 volume. To retain local
@@ -29,7 +29,7 @@ docker rm ring-postgres-15-export
 
 docker compose -f compose.dev.yaml up postgres -d
 docker exec -i ring-postgres psql -U postgres -d postgres < ring-postgres-15.sql
-pnpm exec prisma migrate deploy
+pnpm exec prisma db migrate
 ```
 
 Keep `postgres-data` until the restored database is verified. The PostgreSQL 18

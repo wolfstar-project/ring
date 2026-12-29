@@ -5,7 +5,7 @@ The authoritative agent guidance for this repository lives in
 planners, reviewers, and implementers must read that file first — it documents
 the architecture, naming conventions, import aliases, command/API patterns, and
 the pre-commit checklist (`pnpm build`, `pnpm lint:fix`, `pnpm prisma:generate`
-when the schema changes).
+when the contract changes).
 
 ## Quick reference
 
@@ -14,8 +14,8 @@ when the schema changes).
   config in `stars.config.ts`)
 - Lint + format: `pnpm lint` (oxlint + oxfmt --check); auto-fix with
   `pnpm lint:fix`
-- Prisma client output: `src/generated/prisma/` — regenerate with
-  `pnpm prisma:generate`
+- Data contract: `prisma/contract.prisma`; output in `src/generated/prisma/`,
+  regenerate with `pnpm prisma:generate`
 - Guild limit defaults and ranges: `src/lib/common/limits.ts`
   (`LimitDefinitions`)
 - Plans produced by **prometheus** are stored under `.atlas/plans/`.
@@ -43,7 +43,9 @@ first — see [docs/postgresql-18-migration.md](docs/postgresql-18-migration.md)
 
 `docker compose -f compose.dev.yaml up --build` also starts Redis and builds and
 runs the bot in a container (ports 3000 and 3001, bound to `127.0.0.1`). The
-image does not apply migrations: run `prisma migrate deploy` from the host.
+image does not apply migrations: run `prisma db migrate` from the host. A
+database that Prisma 7 migrated needs one step first, see
+[docs/prisma-8-migration.md](docs/prisma-8-migration.md).
 
 The `pnpm` image tag in the `Dockerfile` follows `packageManager` in
 `package.json`. The runtime image has no pnpm.
@@ -58,7 +60,7 @@ Apply migrations after Postgres is healthy:
 
 ```bash
 pnpm prisma:generate
-pnpm exec prisma migrate deploy
+pnpm exec prisma db migrate
 ```
 
 ### Environment variables

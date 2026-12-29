@@ -1,10 +1,12 @@
-import type { Prisma } from "#generated/prisma";
 import type { ApiRequest, ApiResponse } from "@wolfstar/plugin-api";
 import { Authenticated } from "#lib/api/decorators";
 import { readQuery } from "#lib/api/query";
-import { serializeExperiment } from "#lib/experiments";
+import {
+	buildListWhere,
+	isExperimentListStatus,
+	serializeExperiment,
+} from "#lib/experiments";
 import { container } from "@sapphire/pieces";
-import { isNullishOrEmpty } from "@sapphire/utilities";
 import { HttpCodes } from "@wolfstar/http-framework";
 import { Route } from "@wolfstar/plugin-api";
 
@@ -26,28 +28,14 @@ export class ExperimentsListRoute extends Route {
 		const botId = readQuery(request, "bot-id");
 		const status = readQuery(request, "status") ?? "all";
 
-		const now = new Date();
-		const where: Prisma.ExperimentWhereInput = {};
-		if (!isNullishOrEmpty(category)) where.category = category;
-		if (!isNullishOrEmpty(botId)) where.botId = botId;
-
-		switch (status) {
-			case "disabled":
-				where.enabled = false;
-				break;
-			case "expired":
-				where.endDate = { lt: now };
-				break;
-			case "active":
-				where.enabled = true;
-				where.AND = [
-					{ OR: [{ startDate: null }, { startDate: { lte: now } }] },
-					{ OR: [{ endDate: null }, { endDate: { gte: now } }] },
-				];
-				break;
-			default:
-				break;
-		}
+		const where = buildListWhere(
+			{
+				category,
+				botId,
+				status: isExperimentListStatus(status) ? status : null,
+			},
+			new Date(),
+		);
 
 		const parsedPage = Number(readQuery(request, "page"));
 		const page = Number.isFinite(parsedPage)

@@ -60,7 +60,7 @@ jobs:
       - name: ⚙️ Generate Stars TypeScript configuration
         run: pnpm exec stars prepare
 
-      - name: 🔼 Generate Prisma Client
+      - name: 🔼 Emit Prisma contract
         run: pnpm prisma:generate
 
       - name: 🏗️ Build project

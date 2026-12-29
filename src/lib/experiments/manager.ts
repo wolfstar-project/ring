@@ -1,5 +1,12 @@
-import type { Experiment, ExperimentOverride, Prisma } from "#generated/prisma";
+import type {
+	Experiment,
+	ExperimentCreateInput,
+	ExperimentOverride,
+	ExperimentUpdateInput,
+} from "#lib/database";
+import type { ListPredicate } from "./listing";
 import type { ResolveEntityType, ResolveOptions, ResolveResult } from "./types";
+import { and, or } from "@prisma/orm-postgres/orm-client";
 import { container } from "@sapphire/pieces";
 import { resolveDefinition } from "@wolfstar/experiments";
 import {
@@ -14,7 +21,7 @@ import { ExperimentBucket } from "./types";
 export type ExperimentEntityType = "GUILD" | "USER";
 
 export interface ListExperimentsOptions {
-	where?: Prisma.ExperimentWhereInput;
+	where?: ListPredicate;
 	skip?: number;
 	take?: number;
 }
@@ -36,19 +43,19 @@ export interface SetOverrideOptions {
 /// `src/lib/setup/experiments.ts`).
 export class ExperimentManager {
 	/// Persists a brand-new experiment row.
-	public create(data: Prisma.ExperimentCreateInput): Promise<Experiment> {
-		return container.prisma.experiment.create({ data });
+	public create(data: ExperimentCreateInput): Promise<Experiment> {
+		return container.prisma.orm.public.Experiment.create(data);
 	}
 
 	/// Applies a partial update to an existing experiment.
 	public async update(
 		id: string,
-		data: Prisma.ExperimentUpdateInput,
+		data: ExperimentUpdateInput,
 	): Promise<Experiment> {
-		const experiment = await container.prisma.experiment.update({
-			where: { id },
-			data,
-		});
+		const experiment = await container.prisma.orm.public.Experiment.where({
+			id,
+		}).updateFirst(data);
+		if (!experiment) throw new Error(`Experiment ${id} does not exist`);
 		await invalidateExperimentCache(id);
 		return experiment;
 	}
@@ -65,10 +72,12 @@ export class ExperimentManager {
 		disabledCount: number;
 		ids: string[];
 	}> {
-		const expired = await container.prisma.experiment.findMany({
-			where: { enabled: true, endDate: { lt: new Date() } },
-			select: { id: true },
-		});
+		const now = new Date();
+		const expired = await container.prisma.orm.public.Experiment.where((e) =>
+			and(e.enabled.eq(true), e.endDate.lt(now)),
+		)
+			.select("id")
+			.all();
 
 		const ids: string[] = [];
 		for (const { id } of expired) {
@@ -89,39 +98,49 @@ export class ExperimentManager {
 
 	/// Permanently deletes an experiment (overrides cascade via the schema).
 	public async delete(id: string): Promise<Experiment> {
-		const experiment = await container.prisma.experiment.delete({
-			where: { id },
-		});
+		const experiment = await container.prisma.orm.public.Experiment.where({
+			id,
+		}).deleteFirst();
+		if (!experiment) throw new Error(`Experiment ${id} does not exist`);
 		await invalidateExperimentCache(id);
 		return experiment;
 	}
 
 	/// Fetches a single experiment by key, or `null` when absent.
 	public findById(id: string): Promise<Experiment | null> {
-		return container.prisma.experiment.findUnique({ where: { id } });
+		return container.prisma.orm.public.Experiment.where({ id }).first();
 	}
 
 	/// Counts experiments matching the given filter.
-	public count(where: Prisma.ExperimentWhereInput = {}): Promise<number> {
-		return container.prisma.experiment.count({ where });
+	public async count(where?: ListPredicate): Promise<number> {
+		const experiments = container.prisma.orm.public.Experiment;
+		const { total } = await (
+			where ? experiments.where(where) : experiments
+		).aggregate((aggregate) => ({ total: aggregate.count() }));
+		return total;
 	}
 
 	/// Lists experiments newest-first, honouring optional pagination.
-	public list(options: ListExperimentsOptions = {}): Promise<Experiment[]> {
-		const { where = {}, skip, take } = options;
-		return container.prisma.experiment.findMany({
-			where,
-			orderBy: { createdAt: "desc" },
-			skip,
-			take,
-		});
+	public async list(
+		options: ListExperimentsOptions = {},
+	): Promise<Experiment[]> {
+		const { where, skip, take } = options;
+		const experiments = container.prisma.orm.public.Experiment;
+		let query = (where ? experiments.where(where) : experiments).orderBy((e) =>
+			e.createdAt.desc(),
+		);
+		if (skip !== undefined) query = query.offset(skip);
+		if (take !== undefined) query = query.limit(take);
+		return query.all();
 	}
 
 	/// Counts the manual overrides attached to an experiment.
-	public countOverrides(experimentId: string): Promise<number> {
-		return container.prisma.experimentOverride.count({
-			where: { experimentId },
-		});
+	public async countOverrides(experimentId: string): Promise<number> {
+		const { total } =
+			await container.prisma.orm.public.ExperimentOverride.where({
+				experimentId,
+			}).aggregate((aggregate) => ({ total: aggregate.count() }));
+		return total;
 	}
 
 	/// Creates or updates a manual override for a guild or user.
@@ -130,24 +149,19 @@ export class ExperimentManager {
 	): Promise<ExperimentOverride> {
 		const { experimentId, entityType, entityId, bucket, reason, createdBy } =
 			options;
-		const override = await container.prisma.experimentOverride.upsert({
-			where: {
-				experimentId_entityType_entityId: {
+		const override =
+			await container.prisma.orm.public.ExperimentOverride.upsert({
+				create: {
 					experimentId,
 					entityType,
 					entityId,
+					bucket,
+					reason: reason ?? null,
+					createdBy,
 				},
-			},
-			create: {
-				experimentId,
-				entityType,
-				entityId,
-				bucket,
-				reason: reason ?? null,
-				createdBy,
-			},
-			update: { bucket, reason: reason ?? null, createdBy },
-		});
+				update: { bucket, reason: reason ?? null, createdBy },
+				conflictOn: ["experimentId", "entityType", "entityId"] as never,
+			});
 		await invalidateExperimentCache(experimentId);
 		return override;
 	}
@@ -158,9 +172,11 @@ export class ExperimentManager {
 		entityType: ExperimentEntityType,
 		entityId: string,
 	): Promise<number> {
-		const { count } = await container.prisma.experimentOverride.deleteMany({
-			where: { experimentId, entityType, entityId },
-		});
+		const count = await container.prisma.orm.public.ExperimentOverride.where({
+			experimentId,
+			entityType,
+			entityId,
+		}).deleteAndCount();
 		await invalidateExperimentCache(experimentId);
 		return count;
 	}
@@ -212,15 +228,20 @@ export class ExperimentManager {
 		// flags (`botId: null`) apply everywhere. Only the override of this entity
 		// is loaded.
 		const kind = entityType === "guild" ? "GUILD" : "USER";
-		const experiment = await container.prisma.experiment.findFirst({
-			where: { id: experimentKey, OR: [{ botId }, { botId: null }] },
-			include: {
-				overrides: {
-					where: { entityType: kind, entityId },
-					select: { entityId: true, entityType: true, bucket: true },
-				},
-			},
-		});
+		const experiment = await container.prisma.orm.public.Experiment.where((e) =>
+			and(
+				e.id.eq(experimentKey),
+				botId === null
+					? e.botId.isNull()
+					: or(e.botId.eq(botId), e.botId.isNull()),
+			),
+		)
+			.include("overrides", (overrides) =>
+				overrides
+					.where({ entityType: kind, entityId })
+					.select("entityId", "entityType", "bucket"),
+			)
+			.first();
 
 		if (!experiment) {
 			return { bucket: ExperimentBucket.NotEligible, source: "disabled" };

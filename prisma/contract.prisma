@@ -1,0 +1,88 @@
+// use prisma-8
+// Default values must stay in sync with src/lib/common/limits.ts (LimitDefinitions).
+
+capabilities {
+  conn.interactiveTransactions
+  db.checkConstraint
+  db.defaultInInsert
+  db.distinctOn
+  db.forKeyShare
+  db.forNoKeyUpdate
+  db.forShare
+  db.forUpdate
+  db.fullJoin
+  db.indexNullsOrder
+  db.insertOnConflictSkip
+  db.insertOnConflictTarget
+  db.insertOnConflictWithoutTarget
+  db.jsonAgg
+  db.jsonAggWithoutTruncation
+  db.lateral
+  db.lockNowait
+  db.lockOf
+  db.lockSkipLocked
+  db.outerReferencesInDerivedTables
+  db.returning
+  db.rightJoin
+  db.scalarList
+}
+
+namespace public {
+  model Experiment {
+    id          String                        @id
+    name        String
+    description String?
+    category    String
+    entityType  pg.enum(ExperimentEntityType) @default("GUILD") @map("entity_type")
+    enabled     Boolean                       @default(false)
+    rollout     Int(storage: int2)            @default(0)
+    startDate   DateTime(storage: timestamp)? @map("start_date")
+    endDate     DateTime(storage: timestamp)? @map("end_date")
+    createdBy   String                        @map("created_by")
+    botId       String?                       @map("bot_id")
+    createdAt   DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt   DateTime(storage: timestamp)  @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    overrides   ExperimentOverride[]
+
+    @@index([category], map: "experiment_category_idx")
+    @@index([enabled], map: "experiment_enabled_idx")
+    @@index([botId], map: "experiment_bot_id_idx")
+    @@map("experiment")
+  }
+
+  model ExperimentOverride {
+    id           String                        @id @onCreate(cuid(2))
+    experimentId String                        @map("experiment_id")
+    entityType   pg.enum(ExperimentEntityType) @map("entity_type")
+    entityId     String                        @map("entity_id")
+    bucket       Int(storage: int2)
+    reason       String?
+    createdBy    String                        @map("created_by")
+    createdAt    DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+    experiment   Experiment                    @relation(fields: [experimentId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "experiment_override_experiment_id_entity_type_entity_id_key")
+
+    @@index([experimentId, entityType, entityId], map: "experiment_override_experiment_id_entity_type_entity_id_key", unique: true)
+    @@index([entityId], map: "experiment_override_entity_id_idx")
+    @@map("experiment_override")
+  }
+
+  model Guild {
+    id                          BigInt             @id
+    maximumYouTubeSubscriptions Int(storage: int2) @default(10) @map("maximum_youtube_subscriptions")
+    maximumTwitchSubscriptions  Int(storage: int2) @default(15) @map("maximum_twitch_subscriptions")
+    maximumRedditSubscriptions  Int(storage: int2) @default(30) @map("maximum_reddit_subscriptions")
+    maximumFilteredWords        Int(storage: int2) @default(50) @map("maximum_filtered_words")
+    maximumFilteredReactions    Int(storage: int2) @default(50) @map("maximum_filtered_reactions")
+    maximumAllowedLinks         Int(storage: int2) @default(25) @map("maximum_allowed_links")
+    maximumAllowedInviteCodes   Int(storage: int2) @default(25) @map("maximum_allowed_invite_codes")
+
+    @@map("guild")
+  }
+
+  native_enum ExperimentEntityType {
+    GUILD = "GUILD"
+    USER = "USER"
+    BOTH = "BOTH"
+    @@map("experiment_entity_type")
+  }
+}

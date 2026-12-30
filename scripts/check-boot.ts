@@ -7,6 +7,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 const httpPort = 33_000;
 const apiPort = 33_001;
 const timeoutMs = 30_000;
+const requestTimeoutMs = 5_000;
 
 const { publicKey, privateKey } = generateKeyPairSync("ed25519");
 
@@ -31,7 +32,9 @@ const bot = spawn(
 			API_PORT: String(apiPort),
 			INTERNAL_API_STARYL_TOKEN: "boot-check",
 			INTERNAL_API_WOLFSTAR_TOKEN: "boot-check",
-			// Nothing listens here: the check needs no database.
+			// Nothing listens on port 1: the check needs no database or Redis.
+			REDIS_HOST: "127.0.0.1",
+			REDIS_PORT: "1",
 			DATABASE_URL: "postgresql://boot:check@127.0.0.1:1/boot",
 		},
 		stdio: ["ignore", "pipe", "pipe"],
@@ -47,6 +50,7 @@ function ping(): Promise<Response> {
 	const timestamp = String(Math.floor(Date.now() / 1000));
 	return fetch(`http://127.0.0.1:${httpPort}/`, {
 		method: "POST",
+		signal: AbortSignal.timeout(requestTimeoutMs),
 		body,
 		headers: {
 			"content-type": "application/json",
@@ -79,6 +83,7 @@ async function probe(): Promise<void> {
 	// An API route without credentials: 401 proves the routes are served.
 	const api = await fetch(
 		`http://127.0.0.1:${apiPort}/guilds/123456789012345678`,
+		{ signal: AbortSignal.timeout(requestTimeoutMs) },
 	);
 	if (api.status !== 401) {
 		throw new Error(`API without credentials answered ${api.status}`);

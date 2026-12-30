@@ -23,6 +23,7 @@
 		"prisma:generate": "pnpm prisma generate",
 		"clean": "node scripts/build/clean.mjs",
 		"start": "node --enable-source-maps dist/main.mjs",
+		"check:boot": "node scripts/check-boot.ts",
 		"lint": "oxlint && oxfmt --check",
 		"lint:fix": "oxlint --fix && oxfmt",
 		"prepare": "node .husky/install.mjs || true",
@@ -55,6 +56,7 @@
 	"devDependencies": {
 		"@commitlint/cli": "^21.3.0",
 		"@commitlint/config-conventional": "^21.3.0",
+		"@discordjs/rest": "^2.6.3",
 		"@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
 		"@rollup/plugin-alias": "^6.1.0",
 		"@sapphire/ts-config": "^6.0.0",

@@ -199,19 +199,19 @@ importers:
         specifier: ^2.1.1
         version: 2.1.1
       '@prisma/orm-family-sql':
-        specifier: ^8.0.1
+        specifier: 8.0.1
         version: 8.0.1(@prisma/orm-framework@8.0.1)(@prisma/orm-toolchain@8.0.1)(typescript@7.0.2)
       '@prisma/orm-framework':
-        specifier: ^8.0.1
+        specifier: 8.0.1
         version: 8.0.1(typescript@7.0.2)
       '@prisma/orm-postgres':
-        specifier: ^8.0.1
+        specifier: 8.0.1
         version: 8.0.1(@prisma/orm-family-sql@8.0.1)(@prisma/orm-framework@8.0.1)(@prisma/orm-target-postgres@8.0.1)(@prisma/orm-toolchain@8.0.1)(@types/pg@8.23.1)(pg@8.23.1)(temporal-polyfill@1.0.9)(typescript@7.0.2)
       '@prisma/orm-target-postgres':
-        specifier: ^8.0.1
+        specifier: 8.0.1
         version: 8.0.1(@prisma/orm-family-sql@8.0.1)(@prisma/orm-framework@8.0.1)(@prisma/orm-toolchain@8.0.1)(@types/pg@8.23.1)(pg@8.23.1)(temporal-polyfill@1.0.9)(typescript@7.0.2)
       '@prisma/orm-toolchain':
-        specifier: ^8.0.1
+        specifier: 8.0.1
         version: 8.0.1(@prisma/cli-engine@0.12.5)(@prisma/orm-framework@8.0.1)(magicast@0.5.5)(typescript@7.0.2)
       '@sapphire/result':
         specifier: ^3.1.0
@@ -317,7 +317,7 @@ importers:
         specifier: ^1.97.0
         version: 1.97.0
       prisma:
-        specifier: ^8.0.1
+        specifier: 8.0.1
         version: 8.0.1(@effect/platform-bun@4.2.0)(@effect/platform-node@4.2.0)(@types/node@26.6.12)(@types/pg@8.23.1)(arktype@2.2.10)(bare-buffer@3.7.4)(magicast@0.5.5)(pg@8.23.1)(redis@6.4.0)(supports-color@7.2.0)(temporal-polyfill@1.0.9)(typescript@7.0.2)(ws@8.23.4)
       taze:
         specifier: ^21.3.0

@@ -144,8 +144,7 @@ src/
 │       └── prisma.ts           # Prisma client setup
 └── locales/                    # Translation JSON files organized by locale
 
-prisma/
-└── contract.prisma             # Data contract
+src/contract.prisma             # Data contract
 migrations/                     # Prisma migrations
 ```
 
@@ -222,8 +221,7 @@ export class GuildRoute extends Route {
 
 ### Database changes
 
-After modifying `prisma/contract.prisma`, emit the contract and plan a
-migration:
+After modifying `src/contract.prisma`, emit the contract and plan a migration:
 
 ```bash
 pnpm prisma:generate

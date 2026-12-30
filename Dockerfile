@@ -53,7 +53,6 @@ ENV NODE_ENV="development"
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm install --frozen-lockfile
 
-COPY prisma/ prisma/
 COPY prisma.config.ts prisma.config.ts
 COPY scripts/ scripts/
 COPY src/ src/

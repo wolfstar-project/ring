@@ -1,6 +1,6 @@
 # Prisma 8 migration
 
-Ring uses Prisma 8. The data contract is `prisma/contract.prisma` and the
+Ring uses Prisma 8. The data contract is `src/contract.prisma` and the
 migrations are in `migrations/`. The `_prisma_migrations` table that Prisma 7
 wrote stays in the database, unused.
 
@@ -27,6 +27,11 @@ pnpm exec prisma db migrate
 ```
 
 ## Schema change
+
+`migrations/app/refs/db.json` is the contract the next plan starts from. Move it
+to the new end with `pnpm exec prisma migration ref set db <hash>`. CI checks
+that the migrations are one chain that ends there
+(`scripts/check-migrations.ts`).
 
 ```bash
 pnpm prisma:generate

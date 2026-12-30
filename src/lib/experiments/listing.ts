@@ -1,6 +1,5 @@
-import type { Experiment } from "#lib/database";
+import type { Contract, Experiment } from "#lib/database";
 import type { Condition, ModelAccessor } from "@prisma/orm-postgres/orm-client";
-import type { Contract } from "../../generated/prisma/contract.d.ts";
 import type { ExperimentManager } from "./manager";
 import { and, or } from "@prisma/orm-postgres/orm-client";
 import { isNullishOrEmpty } from "@sapphire/utilities";

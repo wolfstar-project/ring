@@ -14,7 +14,7 @@ when the contract changes).
   config in `stars.config.ts`)
 - Lint + format: `pnpm lint` (oxlint + oxfmt --check); auto-fix with
   `pnpm lint:fix`
-- Data contract: `prisma/contract.prisma`; output in `src/generated/prisma/`,
+- Data contract: `src/contract.prisma`; output in `src/generated/prisma/`,
   regenerate with `pnpm prisma:generate`
 - Guild limit defaults and ranges: `src/lib/common/limits.ts`
   (`LimitDefinitions`)

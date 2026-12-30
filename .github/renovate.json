@@ -1,4 +1,13 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
-	"extends": ["github>wolfstar-project/.github:wolfstar-renovate"]
+	"extends": ["github>wolfstar-project/.github:wolfstar-renovate"],
+	"npm": {
+		"packageRules": [
+			{
+				"description": "A release of Prisma 8 can change the hashes of the contracts: it is updated by hand.",
+				"matchPackageNames": ["prisma", "@prisma/**"],
+				"enabled": false
+			}
+		]
+	}
 }

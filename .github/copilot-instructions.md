@@ -70,9 +70,13 @@
   `@Authenticated()` (`#lib/api/decorators`) — see "API Route Structure" below
 - **Guild limits**: Canonical defaults, ranges, and bot mappings live in
   `src/lib/common/limits.ts` (`LimitDefinitions`, `Mappings`, `getMappings`)
-- **Database**: PostgreSQL with Prisma ORM. Models use `@@map()` for snake_case
-  table names, `@map()` for snake_case column names. Prisma `@default()` values
-  must stay in sync with `LimitDefinitions`
+- **Database**: PostgreSQL with Prisma ORM 8, following the layout of
+  `wolfstar-project/wolfstar`: `createDatabase` and `db` in
+  `src/lib/database/client.ts`, types in `#lib/database`, `container.prisma` set
+  in `src/lib/setup/prisma.ts`. The `@prisma/*` packages and `prisma` are pinned
+  to one release and Renovate leaves them alone. Models use `@@map()` for
+  snake_case table names, `@map()` for snake_case column names. Prisma
+  `@default()` values must stay in sync with `LimitDefinitions`
 - **i18n**: Multi-language support via `@wolfstar/plugin-i18next`, configured
   through the `i18n` option passed to the `Client` constructor in `src/main.ts`
   (`defaultLanguageDirectory`, `defaultName`, `defaultNS`, `defaultMissingKey`,
@@ -106,8 +110,7 @@
 - `src/lib/common/` - Shared constants and guild limit definitions
 - `src/lib/types/` - TypeScript type definitions and env augmentations
 - `src/locales/` - Translation JSON files organized by locale
-- `prisma/contract.prisma` - Data contract (Prisma 8), migrations in
-  `migrations/`
+- `src/contract.prisma` - Data contract (Prisma 8), migrations in `migrations/`
 
 ### Command Structure
 

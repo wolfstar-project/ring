@@ -202,7 +202,7 @@
 		"dist/**",
 		"node_modules/**",
 		".vscode/**",
-		"migrations/**"
+		"migrations/snapshots/**"
 	],
 	"overrides": [
 		{

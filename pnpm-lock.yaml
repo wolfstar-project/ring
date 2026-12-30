@@ -186,7 +186,7 @@ overrides:
   ansi-regex: ^6.6.0
   minimist: ^1.2.8
   '@wolfstar/http-framework': ^7.2.0
-  '@wolfstar/plugin-i18next': 4.0.1
+  '@wolfstar/plugin-i18next': 5.0.0
 
 importers:
 
@@ -221,7 +221,7 @@ importers:
         version: 4.0.0
       '@wolfstar/env-utilities':
         specifier: ^3.0.3
-        version: 3.0.3
+        version: 3.0.4
       '@wolfstar/experiments':
         specifier: ^0.1.2
         version: 0.1.2
@@ -229,17 +229,17 @@ importers:
         specifier: ^7.2.0
         version: 7.2.0(acorn@8.19.2)(esbuild@0.28.2)(magicast@0.5.5)(oxc-parser@0.152.0)(rolldown@1.5.0)(tsdown@0.23.10)(typescript@7.0.2)
       '@wolfstar/plugin-api':
-        specifier: ^4.0.1
-        version: 4.0.1(@wolfstar/http-framework@7.2.0)(@wolfstar/kit@0.3.4)(@wolfstar/schema@0.12.3)
+        specifier: ^5.0.0
+        version: 5.0.0(@wolfstar/http-framework@7.2.0)(@wolfstar/kit@0.3.4)(@wolfstar/schema@0.12.3)
       '@wolfstar/plugin-i18next':
-        specifier: 4.0.1
-        version: 4.0.1(@wolfstar/http-framework@7.2.0)(@wolfstar/kit@0.3.4)(@wolfstar/schema@0.12.3)(typescript@7.0.2)
+        specifier: 5.0.0
+        version: 5.0.0(@wolfstar/http-framework@7.2.0)(@wolfstar/kit@0.3.4)(@wolfstar/schema@0.12.3)(typescript@7.0.2)
       '@wolfstar/plugin-logger':
         specifier: ^0.6.3
         version: 0.6.3(@wolfstar/http-framework@7.2.0)(@wolfstar/kit@0.3.4)(@wolfstar/schema@0.12.3)(consola@3.4.2)
       '@wolfstar/shared-http-pieces':
-        specifier: 3.1.2
-        version: 3.1.2(@wolfstar/kit@0.3.4)(@wolfstar/schema@0.12.3)(acorn@8.19.2)(esbuild@0.28.2)(magicast@0.5.5)(oxc-parser@0.152.0)(rolldown@1.5.0)(tsdown@0.23.10)(typescript@7.0.2)
+        specifier: 4.0.0
+        version: 4.0.0(@wolfstar/kit@0.3.4)(@wolfstar/plugin-i18next@5.0.0)(@wolfstar/schema@0.12.3)(acorn@8.19.2)(esbuild@0.28.2)(magicast@0.5.5)(oxc-parser@0.152.0)(rolldown@1.5.0)(tsdown@0.23.10)(typescript@7.0.2)
       '@wolfstar/start-banner':
         specifier: ^2.1.5
         version: 2.1.5
@@ -1429,8 +1429,8 @@ packages:
   '@prisma/get-platform@7.2.0':
     resolution: {integrity: sha512-k1V0l0Td1732EHpAfi2eySTezyllok9dXb6UQanajkJQzPUGi3vO2z7jdkz67SypFTdmbnyGYxvEvYZdZsMAVA==}
 
-  '@prisma/management-api-sdk@1.128.0':
-    resolution: {integrity: sha512-5v+5MW5IqsBloLm17y8l6AGV38kKGYnOCrrzpBGut7ASeJqIv+U0pKvzt0wX8wkkuJWLjGjOmnq8mtwWlXSu+Q==}
+  '@prisma/management-api-sdk@1.129.0':
+    resolution: {integrity: sha512-faHrHkXG/9o5ttYVlOIoYWW8fqeBQVHV/4fP3lnEY0mqZ2aK3daRVRRjs8E+rGpPE7ZvgFgfeB981+MLcCcQng==}
 
   '@prisma/orm-family-sql@8.0.1':
     resolution: {integrity: sha512-N0DswOI2/LMSO7Svl/UzC32HN0SE/ysSme4NACx6YRTKNw8pucrKjV6oq+UGOB1rhCvcbnsO6DaS2lUCkam1Qw==}
@@ -2133,8 +2133,8 @@ packages:
     peerDependencies:
       discord-api-types: ^0.38.30
 
-  '@wolfstar/env-utilities@3.0.3':
-    resolution: {integrity: sha512-Yzna6aqywQcyqzUo39jPtYf0gxJNvYaM5HtHhYD3651AgX2zT4okS9FPgOKIWReXALsqm6vaDqsHX7zuOtvzmw==}
+  '@wolfstar/env-utilities@3.0.4':
+    resolution: {integrity: sha512-y0xuwqocsgsM7W2ETAWqz+iPdA1CnVKAscFo4BaM6LsOIiWZgx0V5e2XSJUuW+SHVzHSynOpq417G2g7ldmFGA==}
     engines: {node: '>=24'}
     peerDependencies:
       dotenv: ^18.0.4
@@ -2177,8 +2177,8 @@ packages:
       vite:
         optional: true
 
-  '@wolfstar/plugin-api@4.0.1':
-    resolution: {integrity: sha512-NY6JjsdGfpOjcZEuX03YIX1KNLGq2C/O1Sk2uDJ6PHqeMO7W8MkKEN/ZoIRbiJ0wtRdLILskJb9BUPn9OQ916A==}
+  '@wolfstar/plugin-api@5.0.0':
+    resolution: {integrity: sha512-nKDbp1rOqoOuMtNuFo/E3P1kO0F5qVIAtCJMEWIMIJUTgnKvBmdAr9ejBC1APP1Lo/dVnww59JBdUtQeIWSKrw==}
     engines: {node: '>=24'}
     peerDependencies:
       '@wolfstar/http-framework': ^7.2.0
@@ -2190,8 +2190,8 @@ packages:
       '@wolfstar/schema':
         optional: true
 
-  '@wolfstar/plugin-i18next@4.0.1':
-    resolution: {integrity: sha512-5jnds+7f1SNwr6M6zLdjXn18HF6P0HKeo3PkzGvGBFoQ6ZkcRoYxn1Sd/xQAr7/nn04GS6K/zT6NV+Ho/7aZBw==}
+  '@wolfstar/plugin-i18next@5.0.0':
+    resolution: {integrity: sha512-n0+jJ3rFRs9HjeoVg94fLShxxJ+oN2ANknYQ0NbI7bFVJjeaVlsTNmVMHDqiioyrzlefifpIDzM/0zAGW36MNw==}
     engines: {node: '>=24'}
     peerDependencies:
       '@wolfstar/http-framework': ^7.2.0
@@ -2232,11 +2232,12 @@ packages:
     resolution: {integrity: sha512-lEVpyqpetMPYd7bT9D+de+WTP/lgNnmdzMAQJSPkJQ/ixGpzWHdWxCQzlv/Y+d9OP/ONUANQSmkDd7m3enIU9Q==}
     engines: {node: '>=20'}
 
-  '@wolfstar/shared-http-pieces@3.1.2':
-    resolution: {integrity: sha512-CMQKvQ1uB+YBb9EiRQY08xSiC9HaSQAecLrIALulydAQGBRFZ5EOLkZQ8pVPfJp2gquvxLXhXxaFQKXHm3yD6g==}
+  '@wolfstar/shared-http-pieces@4.0.0':
+    resolution: {integrity: sha512-IVBJ7wR0jal9JtuWTg4SFzjXM0mXRnURsSJo8gcNQvLmTjEZ4RR9v5tEC/EsyPqh/0sk4VxBf6+64CMZloYfGw==}
     engines: {node: '>=24'}
     peerDependencies:
       '@wolfstar/kit': '>=0.3.0'
+      '@wolfstar/plugin-i18next': 5.0.0
       '@wolfstar/schema': '>=0.9.0'
     peerDependenciesMeta:
       '@wolfstar/kit':
@@ -2525,8 +2526,8 @@ packages:
     resolution: {integrity: sha512-kKvt3m4uwzqL0wlkPd09CmljPJGOZZ4D0fP65sqFSvPkMRKhNi+74MgIJ5QxE6SxqB4t4KyUFGg8+n5zjo6hew==}
     engines: {node: '>=22'}
 
-  ansis@4.6.0:
-    resolution: {integrity: sha512-wz6SzXjMHELF8Q0dvMj3HKSRvnOxFwE91kH2BSgAf3ogDujfsjCdwUAsMfKtFonIIH8zSJHJXjeeDeyBkUP5ZQ==}
+  ansis@4.6.1:
+    resolution: {integrity: sha512-9t65sqMkQmFgnUfOoohPxiS5Smax/Gl/u4QvNCupaKrjsy4w9Xx7/UIiSSePlFsLfYZgjkjOYFcCmXl3+1ReBg==}
     engines: {node: '>=14'}
 
   argparse@2.0.1:
@@ -3249,8 +3250,8 @@ packages:
     engines: {node: '>=18'}
     hasBin: true
 
-  i18next@27.2.12:
-    resolution: {integrity: sha512-4jpNA4vesbGXIvhT4Y6DjdjhrqLFGIzFdFbg5KiOtkFk33dHRcllrfb5bJHLSK2ZSOFIhfqAYZtBZJ2MaEQrnw==}
+  i18next@27.2.16:
+    resolution: {integrity: sha512-eSnnyDZknNWxoqasLCZxf6VsDFwIjLKgLExelNWn74t6rR/EgSE1IJB+KulmXCp2x9AGjGhCBEGUXVfg2HkJYw==}
     engines: {node: '>=22'}
     peerDependencies:
       typescript: ^5 || ^6 || ^7
@@ -5396,10 +5397,10 @@ snapshots:
   '@oxlint/binding-win32-x64-msvc@1.97.0':
     optional: true
 
-  '@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5)':
+  '@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.129.0)(magicast@0.5.5)':
     dependencies:
       '@clack/prompts': 1.5.0
-      '@prisma/management-api-sdk': 1.128.0
+      '@prisma/management-api-sdk': 1.129.0
       '@stricli/core': 1.3.0
       arktype: 2.2.10
       c12: 3.3.4(magicast@0.5.5)
@@ -5411,9 +5412,9 @@ snapshots:
 
   '@prisma/composer-cli@0.47.0(@effect/platform-bun@4.2.0)(@effect/platform-node@4.2.0)(@prisma/cli-engine@0.12.5)(arktype@2.2.10)(ws@8.23.4)':
     dependencies:
-      '@prisma/cli-engine': 0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5)
+      '@prisma/cli-engine': 0.12.5(@prisma/management-api-sdk@1.129.0)(magicast@0.5.5)
       '@prisma/composer': 0.47.0(@effect/platform-bun@4.2.0)(@effect/platform-node@4.2.0)(arktype@2.2.10)(ws@8.23.4)
-      '@prisma/management-api-sdk': 1.128.0
+      '@prisma/management-api-sdk': 1.129.0
       alchemy: 2.0.0-beta.88(@effect/platform-bun@4.2.0)(@effect/platform-node@4.2.0)(effect@4.2.0)(ws@8.23.4)
       effect: 4.2.0
       esbuild: 0.28.2
@@ -5436,9 +5437,9 @@ snapshots:
       '@effect/platform-node': 4.2.0(effect@4.2.0)(redis@6.4.0)
       '@effect/platform-node-shared': 4.2.0(effect@4.2.0)
       '@prisma/composer': 0.47.0(@effect/platform-bun@4.2.0)(@effect/platform-node@4.2.0)(arktype@2.2.10)(ws@8.23.4)
-      '@prisma/compute-sdk': 0.53.0(@prisma/management-api-sdk@1.128.0)(bare-buffer@3.7.4)(supports-color@7.2.0)
+      '@prisma/compute-sdk': 0.53.0(@prisma/management-api-sdk@1.129.0)(bare-buffer@3.7.4)(supports-color@7.2.0)
       '@prisma/dev': 0.25.2(typescript@7.0.2)
-      '@prisma/management-api-sdk': 1.128.0
+      '@prisma/management-api-sdk': 1.129.0
       '@prisma/orm-postgres': 8.0.1(@prisma/orm-family-sql@8.0.1)(@prisma/orm-framework@8.0.1)(@prisma/orm-target-postgres@8.0.1)(@prisma/orm-toolchain@8.0.1)(@types/pg@8.23.1)(pg@8.23.1)(temporal-polyfill@1.0.9)(typescript@7.0.2)
       '@prisma/orm-toolchain': 8.0.1(@prisma/cli-engine@0.12.5)(@prisma/orm-framework@8.0.1)(magicast@0.5.5)(typescript@7.0.2)
       '@standard-schema/spec': 1.1.0
@@ -5486,7 +5487,7 @@ snapshots:
 
   '@prisma/composer@0.47.0(@effect/platform-bun@4.2.0)(@effect/platform-node@4.2.0)(arktype@2.2.10)(ws@8.23.4)':
     dependencies:
-      '@prisma/management-api-sdk': 1.128.0
+      '@prisma/management-api-sdk': 1.129.0
       '@standard-schema/spec': 1.1.0
       alchemy: 2.0.0-beta.88(@effect/platform-bun@4.2.0)(@effect/platform-node@4.2.0)(effect@4.2.0)(ws@8.23.4)
       dotenv-flow: 4.1.0
@@ -5503,9 +5504,9 @@ snapshots:
       - vite
       - ws
 
-  '@prisma/compute-sdk@0.53.0(@prisma/management-api-sdk@1.128.0)(bare-buffer@3.7.4)(supports-color@7.2.0)':
+  '@prisma/compute-sdk@0.53.0(@prisma/management-api-sdk@1.129.0)(bare-buffer@3.7.4)(supports-color@7.2.0)':
     dependencies:
-      '@prisma/management-api-sdk': 1.128.0
+      '@prisma/management-api-sdk': 1.129.0
       '@vercel/nft': 1.11.18(supports-color@7.2.0)
       better-result: 2.10.0
       esbuild: 0.28.2
@@ -5552,7 +5553,7 @@ snapshots:
     dependencies:
       '@prisma/debug': 7.2.0
 
-  '@prisma/management-api-sdk@1.128.0':
+  '@prisma/management-api-sdk@1.129.0':
     dependencies:
       openapi-fetch: 0.14.0
 
@@ -5621,7 +5622,7 @@ snapshots:
 
   '@prisma/orm-toolchain@8.0.1(@prisma/cli-engine@0.12.5)(@prisma/orm-framework@8.0.1)(magicast@0.5.5)(typescript@7.0.2)':
     dependencies:
-      '@prisma/cli-engine': 0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5)
+      '@prisma/cli-engine': 0.12.5(@prisma/management-api-sdk@1.129.0)(magicast@0.5.5)
       '@prisma/orm-framework': 8.0.1(typescript@7.0.2)
       '@vercel/detect-agent': 1.2.3
       arktype: 2.2.10
@@ -6066,7 +6067,7 @@ snapshots:
     dependencies:
       discord-api-types: 0.38.64
 
-  '@wolfstar/env-utilities@3.0.3':
+  '@wolfstar/env-utilities@3.0.4':
     dependencies:
       '@sapphire/pieces': 5.0.2
 
@@ -6130,7 +6131,7 @@ snapshots:
     transitivePeerDependencies:
       - magicast
 
-  '@wolfstar/plugin-api@4.0.1(@wolfstar/http-framework@7.2.0)(@wolfstar/kit@0.3.4)(@wolfstar/schema@0.12.3)':
+  '@wolfstar/plugin-api@5.0.0(@wolfstar/http-framework@7.2.0)(@wolfstar/kit@0.3.4)(@wolfstar/schema@0.12.3)':
     dependencies:
       '@sapphire/iana-mime-types': 1.32.0
       '@sapphire/pieces': 5.0.2
@@ -6143,7 +6144,7 @@ snapshots:
       '@wolfstar/kit': 0.3.4(magicast@0.5.5)
       '@wolfstar/schema': 0.12.3(magicast@0.5.5)
 
-  '@wolfstar/plugin-i18next@4.0.1(@wolfstar/http-framework@7.2.0)(@wolfstar/kit@0.3.4)(@wolfstar/schema@0.12.3)(typescript@7.0.2)':
+  '@wolfstar/plugin-i18next@5.0.0(@wolfstar/http-framework@7.2.0)(@wolfstar/kit@0.3.4)(@wolfstar/schema@0.12.3)(typescript@7.0.2)':
     dependencies:
       '@discordjs/collection': 2.1.1
       '@sapphire/pieces': 5.0.2
@@ -6153,7 +6154,7 @@ snapshots:
       '@wolfstar/i18next-backend': 2.1.1
       chokidar: 6.0.1
       discord-api-types: 0.38.64
-      i18next: 27.2.12(typescript@7.0.2)
+      i18next: 27.2.16(typescript@7.0.2)
     optionalDependencies:
       '@wolfstar/kit': 0.3.4(magicast@0.5.5)
       '@wolfstar/schema': 0.12.3(magicast@0.5.5)
@@ -6175,17 +6176,17 @@ snapshots:
     transitivePeerDependencies:
       - magicast
 
-  '@wolfstar/shared-http-pieces@3.1.2(@wolfstar/kit@0.3.4)(@wolfstar/schema@0.12.3)(acorn@8.19.2)(esbuild@0.28.2)(magicast@0.5.5)(oxc-parser@0.152.0)(rolldown@1.5.0)(tsdown@0.23.10)(typescript@7.0.2)':
+  '@wolfstar/shared-http-pieces@4.0.0(@wolfstar/kit@0.3.4)(@wolfstar/plugin-i18next@5.0.0)(@wolfstar/schema@0.12.3)(acorn@8.19.2)(esbuild@0.28.2)(magicast@0.5.5)(oxc-parser@0.152.0)(rolldown@1.5.0)(tsdown@0.23.10)(typescript@7.0.2)':
     dependencies:
       '@discordjs/builders': 1.15.0
       '@discordjs/collection': 2.1.1
       '@sapphire/pieces': 5.0.2
       '@sentry/node': 11.27.0
-      '@wolfstar/env-utilities': 3.0.3
+      '@wolfstar/env-utilities': 3.0.4
       '@wolfstar/http-framework': 7.2.0(acorn@8.19.2)(esbuild@0.28.2)(magicast@0.5.5)(oxc-parser@0.152.0)(rolldown@1.5.0)(tsdown@0.23.10)(typescript@7.0.2)
-      '@wolfstar/plugin-i18next': 4.0.1(@wolfstar/http-framework@7.2.0)(@wolfstar/kit@0.3.4)(@wolfstar/schema@0.12.3)(typescript@7.0.2)
+      '@wolfstar/plugin-i18next': 5.0.0(@wolfstar/http-framework@7.2.0)(@wolfstar/kit@0.3.4)(@wolfstar/schema@0.12.3)(typescript@7.0.2)
       discord-api-types: 0.38.64
-      i18next: 27.2.12(typescript@7.0.2)
+      i18next: 27.2.16(typescript@7.0.2)
       tslib: 2.9.1
     optionalDependencies:
       '@wolfstar/kit': 0.3.4(magicast@0.5.5)
@@ -6196,7 +6197,6 @@ snapshots:
       - '@rsbuild/core'
       - '@rspack/core'
       - '@types/react'
-      - '@wolfstar/i18next-type-generator'
       - acorn
       - bun-types-no-globals
       - dotenv
@@ -6386,7 +6386,7 @@ snapshots:
 
   ansi-styles@7.0.0: {}
 
-  ansis@4.6.0: {}
+  ansis@4.6.1: {}
 
   argparse@2.0.1: {}
 
@@ -7111,7 +7111,7 @@ snapshots:
 
   husky@9.1.7: {}
 
-  i18next@27.2.12(typescript@7.0.2):
+  i18next@27.2.16(typescript@7.0.2):
     optionalDependencies:
       typescript: 7.0.2
 
@@ -7682,12 +7682,12 @@ snapshots:
   prisma@8.0.1(@effect/platform-bun@4.2.0)(@effect/platform-node@4.2.0)(@types/node@26.6.12)(@types/pg@8.23.1)(arktype@2.2.10)(bare-buffer@3.7.4)(magicast@0.5.5)(pg@8.23.1)(redis@6.4.0)(supports-color@7.2.0)(temporal-polyfill@1.0.9)(typescript@7.0.2)(ws@8.23.4):
     dependencies:
       '@manypkg/tools': 2.1.2
-      '@prisma/cli-engine': 0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5)
+      '@prisma/cli-engine': 0.12.5(@prisma/management-api-sdk@1.129.0)(magicast@0.5.5)
       '@prisma/composer': 0.47.0(@effect/platform-bun@4.2.0)(@effect/platform-node@4.2.0)(arktype@2.2.10)(ws@8.23.4)
       '@prisma/composer-cli': 0.47.0(@effect/platform-bun@4.2.0)(@effect/platform-node@4.2.0)(@prisma/cli-engine@0.12.5)(arktype@2.2.10)(ws@8.23.4)
       '@prisma/composer-prisma-cloud': 0.47.0(@prisma/cli-engine@0.12.5)(@prisma/orm-framework@8.0.1)(@prisma/orm-postgres@8.0.1)(@types/pg@8.23.1)(bare-buffer@3.7.4)(magicast@0.5.5)(pg@8.23.1)(redis@6.4.0)(supports-color@7.2.0)(typescript@7.0.2)(ws@8.23.4)
-      '@prisma/compute-sdk': 0.53.0(@prisma/management-api-sdk@1.128.0)(bare-buffer@3.7.4)(supports-color@7.2.0)
-      '@prisma/management-api-sdk': 1.128.0
+      '@prisma/compute-sdk': 0.53.0(@prisma/management-api-sdk@1.129.0)(bare-buffer@3.7.4)(supports-color@7.2.0)
+      '@prisma/management-api-sdk': 1.129.0
       '@prisma/orm-family-sql': 8.0.1(@prisma/orm-framework@8.0.1)(@prisma/orm-toolchain@8.0.1)(typescript@7.0.2)
       '@prisma/orm-framework': 8.0.1(typescript@7.0.2)
       '@prisma/orm-postgres': 8.0.1(@prisma/orm-family-sql@8.0.1)(@prisma/orm-framework@8.0.1)(@prisma/orm-target-postgres@8.0.1)(@prisma/orm-toolchain@8.0.1)(@types/pg@8.23.1)(pg@8.23.1)(temporal-polyfill@1.0.9)(typescript@7.0.2)
@@ -8150,7 +8150,7 @@ snapshots:
 
   tsdown@0.22.14(typescript@7.0.2):
     dependencies:
-      ansis: 4.6.0
+      ansis: 4.6.1
       cac: 7.1.1
       defu: 6.1.7
       empathic: 2.1.0

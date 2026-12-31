@@ -83,16 +83,17 @@
   `i18next`), with locale JSON files in `src/locales/`
 - **Container Pattern**: Services (Prisma, the `@wolfstar/plugin-api` API
   server, the `@wolfstar/plugin-logger` Logger) are attached to `container` from
-  `@sapphire/pieces` with corresponding type augmentations. Plugins are wired in
-  automatically by `@wolfstar/http-framework`'s `@wolfstar/plugin-*/register`
-  side-effect injection — only `@wolfstar/shared-http-pieces/register` needs an
-  explicit import (in `src/lib/setup/all.ts`); don't add manual setup files for
-  plugins like the logger. Domain managers follow the same attach-to-container
-  shape explicitly: `ExperimentManager` (`src/lib/experiments/manager.ts`) is
-  instantiated and assigned to `container.experiments` in
-  `src/lib/setup/experiments.ts`, and is the only path commands, routes, and the
-  resolver use to reach experiment data — don't call
-  `container.prisma.orm.public.Experiment` directly outside it
+  `@sapphire/pieces` with corresponding type augmentations.
+  `@wolfstar/plugin-api` and `@wolfstar/plugin-i18next` (v5) must be listed in
+  `modules` in `stars.config.ts`, or they do not load. The build injects
+  `@wolfstar/plugin-logger/register`, and
+  `@wolfstar/shared-http-pieces/register` is imported in `src/lib/setup/all.ts`;
+  don't add manual setup files for plugins. Domain managers follow the same
+  attach-to-container shape explicitly: `ExperimentManager`
+  (`src/lib/experiments/manager.ts`) is instantiated and assigned to
+  `container.experiments` in `src/lib/setup/experiments.ts`, and is the only
+  path commands, routes, and the resolver use to reach experiment data — don't
+  call `container.prisma.orm.public.Experiment` directly outside it
 
 ### Directory Structure
 

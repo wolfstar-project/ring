@@ -92,4 +92,5 @@ curl http://localhost:3001/
 curl -H "Authorization: $INTERNAL_API_STARYL_TOKEN" http://localhost:3001/guilds/123456789012345678
 ```
 
-There is **no automated test suite**; CI runs `pnpm lint` and `pnpm build` only.
+There is **no automated test suite**; CI runs `pnpm lint`, `pnpm build` and
+`pnpm check:boot`, which starts the built bot offline and calls both HTTP ports.

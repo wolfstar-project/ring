@@ -82,3 +82,6 @@ jobs:
 
       - name: 🏗️ Build project
         run: pnpm build
+
+      - name: 🚀 Boot check
+        run: pnpm check:boot

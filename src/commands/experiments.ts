@@ -1,4 +1,4 @@
-import type { Experiment, Prisma } from "#generated/prisma";
+import type { Experiment, ExperimentUpdateInput } from "#lib/database";
 import type { ExperimentListStatus } from "#lib/experiments";
 import {
 	BotChoices,
@@ -178,7 +178,7 @@ export class UserCommand extends Command {
 			}
 		}
 
-		const data: Prisma.ExperimentUpdateInput = {
+		const data: ExperimentUpdateInput = {
 			name: normalizeOptional(options.name),
 			description: normalizeOptional(options.description),
 			rollout: isNullish(options.rollout)

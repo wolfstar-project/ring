@@ -1,4 +1,4 @@
-import type { Prisma } from "#generated/prisma";
+import type { ExperimentUpdateInput } from "#lib/database";
 import type { ApiRequest, ApiResponse } from "@wolfstar/plugin-api";
 import { Authenticated } from "#lib/api/decorators";
 import {
@@ -70,7 +70,7 @@ export class ExperimentUpdateRoute extends Route {
 			}
 		}
 
-		const data: Prisma.ExperimentUpdateInput = {
+		const data: ExperimentUpdateInput = {
 			name: normalizeOptional(readStringField(body, "name")),
 			description: normalizeOptional(readStringField(body, "description")),
 			rollout:

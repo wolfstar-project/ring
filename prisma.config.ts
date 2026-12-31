@@ -1,13 +1,21 @@
+import {
+	defineConfig as definePostgresConfig,
+	postgres15,
+	postgresDriver,
+} from "@prisma/orm-postgres/config";
 import { setup as envRun } from "@wolfstar/env-utilities";
-import { defineConfig, env } from "prisma/config";
+import { definePrismaConfig } from "prisma/config";
 
 envRun(new URL("./src/.env", import.meta.url));
-export default defineConfig({
-	schema: "prisma/schema.prisma",
-	migrations: {
-		path: "prisma/migrations",
-	},
-	datasource: {
-		url: env("DATABASE_URL"),
-	},
+
+export default definePrismaConfig({
+	orm: definePostgresConfig({
+		contract: {
+			path: "src/contract.prisma",
+			// The oldest PostgreSQL a deployed database runs:
+			requiredCapabilities: [...postgres15, ...postgresDriver],
+		},
+		output: "src/generated/prisma",
+		db: { connection: process.env["DATABASE_URL"] ?? "" },
+	}),
 });

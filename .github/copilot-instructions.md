@@ -70,9 +70,13 @@
   `@Authenticated()` (`#lib/api/decorators`) — see "API Route Structure" below
 - **Guild limits**: Canonical defaults, ranges, and bot mappings live in
   `src/lib/common/limits.ts` (`LimitDefinitions`, `Mappings`, `getMappings`)
-- **Database**: PostgreSQL with Prisma ORM. Models use `@@map()` for snake_case
-  table names, `@map()` for snake_case column names. Prisma `@default()` values
-  must stay in sync with `LimitDefinitions`
+- **Database**: PostgreSQL with Prisma ORM 8, following the layout of
+  `wolfstar-project/wolfstar`: `createDatabase` and `db` in
+  `src/lib/database/client.ts`, types in `#lib/database`, `container.prisma` set
+  in `src/lib/setup/prisma.ts`. The `@prisma/*` packages and `prisma` are pinned
+  to one release and Renovate leaves them alone. Models use `@@map()` for
+  snake_case table names, `@map()` for snake_case column names. Prisma
+  `@default()` values must stay in sync with `LimitDefinitions`
 - **i18n**: Multi-language support via `@wolfstar/plugin-i18next`, configured
   through the `i18n` option passed to the `Client` constructor in `src/main.ts`
   (`defaultLanguageDirectory`, `defaultName`, `defaultNS`, `defaultMissingKey`,
@@ -89,7 +93,7 @@
   (`src/lib/experiments/manager.ts`) is instantiated and assigned to
   `container.experiments` in `src/lib/setup/experiments.ts`, and is the only
   path commands, routes, and the resolver use to reach experiment data — don't
-  call `container.prisma.experiment.*` directly outside it
+  call `container.prisma.orm.public.Experiment` directly outside it
 
 ### Directory Structure
 
@@ -107,7 +111,7 @@
 - `src/lib/common/` - Shared constants and guild limit definitions
 - `src/lib/types/` - TypeScript type definitions and env augmentations
 - `src/locales/` - Translation JSON files organized by locale
-- `prisma/schema.prisma` - Database schema
+- `src/contract.prisma` - Data contract (Prisma 8), migrations in `migrations/`
 
 ### Command Structure
 
@@ -207,7 +211,7 @@ pnpm exec stars prepare   # Generate the .stars/ TypeScript config; required bef
                           # prisma:generate on a clean/--ignore-scripts install (see CI)
 pnpm lint                 # Check lint and formatting (oxlint + oxfmt)
 pnpm lint:fix             # Auto-fix lint and formatting issues
-pnpm prisma:generate      # Regenerate Prisma client after schema changes
+pnpm prisma:generate      # Emit the Prisma contract after it changes
 pnpm clean                # Remove build artifacts
 ```
 
@@ -217,7 +221,7 @@ Before committing changes, always run:
 
 1. `pnpm build` - Must build successfully
 2. `pnpm lint:fix` - Fix any errors, warnings are acceptable
-3. `pnpm prisma:generate` - Must be run if the schema changed
+3. `pnpm prisma:generate` - Must be run if the contract changed
 
 Commit messages must follow Conventional Commits: `<type>(<scope>): <subject>`
 
@@ -250,7 +254,7 @@ is valid.
   (WolfStar, WolfStar.rocks, Staryl) can't drift apart; `ExperimentManager`
   resolves through its `resolveDefinition()`
 - `@discordjs/builders` - Discord slash command option builders
-- `@prisma/client` - Database ORM
+- `@prisma/orm-postgres` - Database ORM (Prisma 8)
 
 ## Troubleshooting
 
@@ -262,7 +266,7 @@ is valid.
   `pnpm exec stars prepare` first (CI does this before `pnpm prisma:generate` in
   `continuous-integration.yml`, and the Dockerfile's builder stage does the same
   before its own `prisma:generate`/`build`)
-- **Prisma types stale:** Run `pnpm prisma:generate` after schema changes
+- **Prisma types stale:** Run `pnpm prisma:generate` after contract changes
 - **Command not appearing:** Commands auto-register on startup via
   `@wolfstar/shared-http-pieces`; check Discord developer portal
 - **API auth failing:** Verify bearer tokens in `.env` match

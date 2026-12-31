@@ -53,7 +53,6 @@ ENV NODE_ENV="development"
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm install --frozen-lockfile
 
-COPY prisma/ prisma/
 COPY prisma.config.ts prisma.config.ts
 COPY scripts/ scripts/
 COPY src/ src/
@@ -61,7 +60,7 @@ COPY tsconfig.base.json tsconfig.base.json
 COPY stars.config.ts stars.config.ts
 
 # `tsconfig.base.json` extends `.stars/tsconfig.app.json`, which `stars prepare` writes and git
-# ignores. Without it `prisma generate` stops at "File './.stars/tsconfig.app.json' not found",
+# ignores. Without it `prisma contract emit` stops at "File './.stars/tsconfig.app.json' not found",
 # as CI would without the same step.
 RUN pnpm exec stars prepare \
     && pnpm run prisma:generate \

@@ -20,6 +20,23 @@ permissions:
   contents: read
 
 jobs:
+  migrations:
+    name: 🧭 Migration chain
+    runs-on: ubuntu-26.04-arm
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+
+      # A fork in the chain stops `prisma db migrate` before the last migration:
+      - name: 🧭 Check the migration chain
+        run: node scripts/check-migrations.ts
+
   lint:
     name: 🔠 Lint project
     runs-on: ubuntu-26.04-arm
@@ -60,7 +77,7 @@ jobs:
       - name: ⚙️ Generate Stars TypeScript configuration
         run: pnpm exec stars prepare
 
-      - name: 🔼 Generate Prisma Client
+      - name: 🔼 Generate Prisma contract
         run: pnpm prisma:generate
 
       - name: 🏗️ Build project

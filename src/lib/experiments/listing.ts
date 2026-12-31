@@ -1,5 +1,7 @@
-import type { Experiment, Prisma } from "#generated/prisma";
+import type { Contract, Experiment } from "#lib/database";
+import type { Condition, ModelAccessor } from "@prisma/orm-postgres/orm-client";
 import type { ExperimentManager } from "./manager";
+import { and, or } from "@prisma/orm-postgres/orm-client";
 import { isNullishOrEmpty } from "@sapphire/utilities";
 
 export const ExperimentListStatuses = [
@@ -115,33 +117,41 @@ export function isExperimentListStatus(
 	return ExperimentListStatuses.includes(value as ExperimentListStatus);
 }
 
+export type ListPredicate = (
+	experiment: ModelAccessor<Contract, "Experiment", "public">,
+) => Condition<Contract>;
+
 export function buildListWhere(
 	filters: ExperimentListFilters,
 	now: Date,
-): Prisma.ExperimentWhereInput {
-	const where: Prisma.ExperimentWhereInput = {};
-	if (!isNullishOrEmpty(filters.category)) where.category = filters.category;
-	if (!isNullishOrEmpty(filters.botId)) where.botId = filters.botId;
+): ListPredicate {
+	const { category, botId, status } = filters;
+	return (experiment) => {
+		const conditions: Condition<Contract>[] = [];
+		if (!isNullishOrEmpty(category))
+			conditions.push(experiment.category.eq(category));
+		if (!isNullishOrEmpty(botId)) conditions.push(experiment.botId.eq(botId));
 
-	switch (filters.status) {
-		case "disabled":
-			where.enabled = false;
-			break;
-		case "expired":
-			where.endDate = { lt: now };
-			break;
-		case "active":
-			where.enabled = true;
-			where.AND = [
-				{ OR: [{ startDate: null }, { startDate: { lte: now } }] },
-				{ OR: [{ endDate: null }, { endDate: { gte: now } }] },
-			];
-			break;
-		default:
-			break;
-	}
+		switch (status) {
+			case "disabled":
+				conditions.push(experiment.enabled.eq(false));
+				break;
+			case "expired":
+				conditions.push(experiment.endDate.lt(now));
+				break;
+			case "active":
+				conditions.push(
+					experiment.enabled.eq(true),
+					or(experiment.startDate.isNull(), experiment.startDate.lte(now)),
+					or(experiment.endDate.isNull(), experiment.endDate.gte(now)),
+				);
+				break;
+			default:
+				break;
+		}
 
-	return where;
+		return and(...conditions);
+	};
 }
 
 /// Loads one page of experiments. A page past the end is clamped to the last

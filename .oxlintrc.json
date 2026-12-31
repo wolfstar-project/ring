@@ -198,7 +198,12 @@
 		"regexp/strict": "error",
 		"regexp/use-ignore-case": "error"
 	},
-	"ignorePatterns": ["dist/**", "node_modules/**", ".vscode/**"],
+	"ignorePatterns": [
+		"dist/**",
+		"node_modules/**",
+		".vscode/**",
+		"migrations/snapshots/**"
+	],
 	"overrides": [
 		{
 			"files": ["**/*.?([cm])ts", "**/*.?([cm])tsx"],

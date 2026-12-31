@@ -50,9 +50,9 @@ export class UserCommand extends Command {
 		}
 
 		const id = BigInt(options.guild);
-		const data = await this.container.prisma.guild.findFirst({
-			where: { id },
-		});
+		const data = await this.container.prisma.orm.public.Guild.where({
+			id,
+		}).first();
 		const limits = data ?? { id, ...getAllDefaults() };
 
 		const lines = [
@@ -107,8 +107,7 @@ export class UserCommand extends Command {
 			]),
 		);
 		try {
-			await this.container.prisma.guild.upsert({
-				where: { id },
+			await this.container.prisma.orm.public.Guild.upsert({
 				create: { id, ...data },
 				update: data,
 			});
@@ -144,9 +143,9 @@ export class UserCommand extends Command {
 			});
 		}
 
-		const data = await this.container.prisma.guild.delete({
-			where: { id: BigInt(options.guild) },
-		});
+		const data = await this.container.prisma.orm.public.Guild.where({
+			id: BigInt(options.guild),
+		}).deleteFirst();
 		const content = isNullish(data)
 			? "There is no data recorded for that guild."
 			: "Successfully deleted the specified guild's data.";

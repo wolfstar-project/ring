@@ -43,9 +43,8 @@ first — see [docs/postgresql-18-migration.md](docs/postgresql-18-migration.md)
 
 `docker compose -f compose.dev.yaml up --build` also starts Redis and builds and
 runs the bot in a container (ports 3000 and 3001, bound to `127.0.0.1`). The
-image does not apply migrations: run `prisma db migrate` from the host. A
-database that Prisma 7 migrated needs one step first, see
-[docs/prisma-8-migration.md](docs/prisma-8-migration.md).
+image does not apply migrations when it starts: run `pnpm migrate:deploy` from
+the host.
 
 The `pnpm` image tag in the `Dockerfile` follows `packageManager` in
 `package.json`. The runtime image has no pnpm.
@@ -55,6 +54,9 @@ Override in `src/.env.local` (gitignored):
 ```bash
 DATABASE_URL="postgresql://postgres:postgres@localhost:5432/ring?schema=public"
 ```
+
+The pre-deploy command in production is `node scripts/deploy-database.ts`, see
+[docs/prisma-8-migration.md](docs/prisma-8-migration.md).
 
 Apply migrations after Postgres is healthy:
 

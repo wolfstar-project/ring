@@ -21,6 +21,7 @@
 		"watch:start": "stars dev",
 		"prisma:generate": "pnpm prisma8:emit",
 		"prisma8:emit": "prisma contract emit",
+		"migrate:deploy": "node scripts/deploy-database.ts",
 		"clean": "node scripts/build/clean.mjs",
 		"start": "node --enable-source-maps dist/main.mjs",
 		"check:boot": "node scripts/check-boot.ts",
@@ -55,6 +56,7 @@
 		"ioredis": "^6.2.0",
 		"nano-staged": "^1.0.2",
 		"pg": "^8.23.1",
+		"prisma": "8.0.1",
 		"temporal-polyfill": "^1.0.9",
 		"tslib": "^2.9.1"
 	},
@@ -75,7 +77,6 @@
 		"eslint-plugin-regexp": "^3.3.3",
 		"oxfmt": "^0.84.0",
 		"oxlint": "^1.99.0",
-		"prisma": "8.0.1",
 		"taze": "^21.4.0",
 		"tsdown": "^0.23.13",
 		"typescript": "~7.0.2"

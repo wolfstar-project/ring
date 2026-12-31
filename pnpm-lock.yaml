@@ -264,6 +264,9 @@ importers:
       pg:
         specifier: ^8.23.1
         version: 8.23.1
+      prisma:
+        specifier: 8.0.1
+        version: 8.0.1(@effect/platform-bun@4.2.0)(@effect/platform-node@4.2.0)(@types/node@26.6.12)(@types/pg@8.23.1)(arktype@2.2.10)(bare-buffer@3.7.4)(magicast@0.5.5)(pg@8.23.1)(redis@6.4.0)(supports-color@7.2.0)(temporal-polyfill@1.0.9)(typescript@7.0.2)(ws@8.23.4)
       temporal-polyfill:
         specifier: ^1.0.9
         version: 1.0.9
@@ -319,9 +322,6 @@ importers:
       oxlint:
         specifier: ^1.99.0
         version: 1.100.0
-      prisma:
-        specifier: 8.0.1
-        version: 8.0.1(@effect/platform-bun@4.2.0)(@effect/platform-node@4.2.0)(@types/node@26.6.12)(@types/pg@8.23.1)(arktype@2.2.10)(bare-buffer@3.7.4)(magicast@0.5.5)(pg@8.23.1)(redis@6.4.0)(supports-color@7.2.0)(temporal-polyfill@1.0.9)(typescript@7.0.2)(ws@8.23.4)
       taze:
         specifier: ^21.4.0
         version: 21.4.0

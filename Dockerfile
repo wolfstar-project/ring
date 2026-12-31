@@ -91,6 +91,14 @@ COPY --from=deps /usr/src/app ./
 COPY --chown=node:node --from=builder /usr/src/app/dist dist
 COPY --chown=node:node --from=builder /usr/src/app/src/.env src/.env
 
+# What the pre-deploy command `node scripts/deploy-database.ts` reads. Copied after the install,
+# which does not read them, so a schema change keeps the install layer cached.
+COPY --chown=node:node prisma.config.ts prisma.config.ts
+COPY --chown=node:node migrations/ migrations/
+COPY --chown=node:node scripts/check-migrations.ts scripts/deploy-database.ts scripts/
+COPY --chown=node:node src/contract.prisma src/contract.prisma
+COPY --chown=node:node --from=builder /usr/src/app/src/generated/prisma src/generated/prisma
+
 USER node
 
 CMD [ "node", "dist/main.mjs" ]

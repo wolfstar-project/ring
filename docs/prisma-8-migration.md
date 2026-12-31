@@ -14,8 +14,8 @@ node scripts/deploy-database.ts
 ```
 
 Outside the image, use `pnpm migrate:deploy`. It reads `DATABASE_URL` from the
-environment. Set `DATABASE_MIGRATION_URL` when `DATABASE_URL` goes through a
-transaction pooler.
+environment or from the env files in `src/`. Set `DATABASE_MIGRATION_URL` when
+`DATABASE_URL` goes through a transaction pooler.
 
 The command is safe to run on every deployment:
 

@@ -3,6 +3,7 @@
 // a failure here stops the deployment, and the previous one keeps running.
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { setup as envRun } from "@wolfstar/env-utilities";
 import { Client } from "pg";
 import { readMigrationGraph } from "./check-migrations.ts";
 
@@ -72,6 +73,9 @@ function runPrisma(url: string, args: readonly string[]): void {
 }
 
 async function main() {
+	// The files `prisma.config.ts` reads, for a run on a host. Variables that are already set win.
+	envRun(new URL("../src/.env", import.meta.url));
+
 	// A transaction pooler does not keep what a migration holds between statements.
 	const url = process.env.DATABASE_MIGRATION_URL || process.env.DATABASE_URL;
 	if (!url) throw new Error("DATABASE_URL is not set.");
